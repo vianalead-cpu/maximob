@@ -310,7 +310,12 @@
     transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1);
   }
   .union-result.shown{opacity:1;transform:none}
-  .union-result .accent{color:var(--teal)}
+  .union-result{container-type:inline-size}
+  /* frase em azul sempre inteira, numa linha só (sem o "O" órfão no fim da linha anterior) */
+  .union-result .accent{
+    color:var(--teal);display:block;margin-top:.3em;
+    white-space:nowrap;font-size:min(1em,4.4cqw);
+  }
   @media (max-width:860px){
     .union-grid{grid-template-columns:1fr;gap:10px}
     .union-side{padding:16px 18px}
@@ -494,7 +499,7 @@
         <div class="union-plus" aria-hidden="true">+</div>
         <article class="union-side reading" data-reveal>
           <span class="tag">Leitura do MAX</span>
-          <h3>Quem é a pessoa, qual é o imóvel</h3>
+          <h3>Quem é a pessoa? Qual é o imóvel?</h3>
           <p>O MAX lê o <strong>comportamento</strong> e os <strong>interesses</strong> de cada pessoa e cruza com o perfil dos <strong>imóveis escolhidos para a campanha</strong>. É esse cruzamento que separa uma curiosidade passageira de uma intenção de verdade.</p>
         </article>
       </div>
