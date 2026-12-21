@@ -173,6 +173,26 @@
   .signature{margin-top:26px;font-size:clamp(13px,1.6vw,16px);color:var(--muted);letter-spacing:.04em}
   .signature strong{color:var(--fg);font-family:"Manrope",sans-serif}
 
+  /* última tela: chamada para o próximo passo sobre a animação do MAX */
+  .closing-cta{
+    margin-top:clamp(26px,4.5vh,40px);
+    display:inline-flex;align-items:center;gap:14px;max-width:min(92vw,34em);
+    font-family:"Manrope",sans-serif;font-weight:800;line-height:1.25;text-align:center;
+    font-size:clamp(17px,2.4vw,26px);color:#3a2403;
+    background:linear-gradient(135deg,var(--gold),#ffc46b);
+    padding:clamp(15px,2.2vh,20px) clamp(24px,3.4vw,40px);border-radius:999px;
+    box-shadow:0 18px 48px rgba(0,0,0,.5),0 0 38px rgba(242,176,78,.35);
+  }
+  .closing-cta .cta-arrow{flex:none;font-size:1.15em;line-height:1}
+  .closing.active .closing-cta{animation:ctaPulse 2.6s ease-in-out infinite}
+  @keyframes ctaPulse{
+    0%,100%{box-shadow:0 18px 48px rgba(0,0,0,.5),0 0 30px rgba(242,176,78,.28)}
+    50%{box-shadow:0 18px 48px rgba(0,0,0,.5),0 0 54px rgba(242,176,78,.55)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .closing.active .closing-cta{animation:none}
+  }
+
   /* entrada dos textos da capa */
   .rise{opacity:0;transform:translateY(26px)}
   .slide.active .rise{animation:rise .9s cubic-bezier(.22,1,.36,1) forwards}
@@ -740,6 +760,21 @@
     </div>
   </section>
 
+  <!-- 7 · ÚLTIMA TELA: a mensagem do MAX com a animação ao fundo e a chamada
+       para o próximo passo, antes do detalhamento de valores e do fechamento -->
+  <section class="slide closing" aria-label="MAX, Visitas que Vendem: o próximo passo">
+    <video class="hero-video" src="assets/max-capa-hd.mp4" poster="assets/max-poster.jpg"
+           muted loop playsinline preload="metadata" aria-hidden="true"></video>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="slide-inner">
+      <p class="hero-kicker rise">O próximo passo</p>
+      <h2 class="hero-title rise d1">MAX<br /><span class="accent">Visitas que Vendem</span></h2>
+      <p class="hero-sub rise d2">O cliente já está no digital. O imóvel certo já está na sua carteira. Falta só o MAX fazer os dois se encontrarem — na visita.</p>
+      <p class="closing-cta rise d3">Vamos detalhar os valores e fechar o piloto <span class="cta-arrow" aria-hidden="true">→</span></p>
+      <p class="signature rise d3"><strong>MAX</strong> · por Leonardo Viana</p>
+    </div>
+  </section>
+
 </main>
 
 <p class="hint" id="hint">Toque na tela ou pressione → para avançar, item por item</p>
@@ -751,7 +786,7 @@
   </button>
 
   <div class="dots" id="dots" aria-hidden="true"></div>
-  <span class="counter" id="counter">1 / 6</span>
+  <span class="counter" id="counter">1 / 7</span>
 
   <div class="ctrl-right">
     <button class="ctrl-btn sound-waiting" id="btnSound" type="button" aria-label="Ativar som ambiente das capas" aria-pressed="false">
