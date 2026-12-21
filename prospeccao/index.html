@@ -111,7 +111,7 @@ button,input{font:inherit}
 .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 .hero .btn-ghost{background:rgba(8,19,32,.55);backdrop-filter:blur(6px)}
 .hero .scroll-cue{color:#c9d8e6}
-/* som de energia de partículas da primeira dobra — some conforme a rolagem */
+/* som ambiente cinematográfico da primeira dobra — some conforme a rolagem */
 .sound-toggle{position:absolute;top:18px;right:max(20px,calc((100% - 1120px)/2 + 20px));z-index:4;
   display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:10px 16px;border-radius:999px;cursor:pointer;
   font-family:"Manrope",sans-serif;font-weight:700;font-size:13.5px;color:var(--fg);
@@ -354,7 +354,7 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
     <figure class="hero-figure">
       <video class="hero-img" id="hero-video" data-parallax="0.16" src="assets/max-capa-hd.mp4" poster="assets/max-abstrato.jpg" width="1920" height="1080" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-label="Presença digital do MAX em movimento: esfera luminosa azul-esverdeada com fluxos de energia e ícones dourados sobre fundo escuro"></video>
     </figure>
-    <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="Ativar som de energia do MAX">
+    <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="Ativar som ambiente do MAX">
       <span class="sound-dot" aria-hidden="true"></span>
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="wave" d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
       <span class="sound-label">Ativar som</span>
@@ -873,11 +873,11 @@ copyBtn.addEventListener("click", function(){
 });
 </script>
 <script>
-/* ===== Som de energia do MAX na primeira dobra =====
-   Energia de partículas em movimento constante: um núcleo grave
-   respirando por baixo, fluxos de partículas orbitando de um lado
-   para o outro e pontinhos luminosos nascendo e sumindo o tempo
-   todo — sem aproximação, sem fusão, sem clímax. Conforme ela rola a
+/* ===== Som de fundo do MAX na primeira dobra =====
+   O mesmo som da apresentação: ambiente cinematográfico grave e
+   espaçoso — um zumbido profundo bem baixo por baixo, camadas
+   suaves de sintetizador respirando devagar e um brilho distante,
+   sem estalos de eletricidade e sem clímax. Conforme ela rola a
    página, o volume desvanece junto e o som para de vez ao sair da
    capa; ao voltar ao topo, ele retoma. Navegadores só liberam áudio
    depois de um toque/clique, então o som nasce no primeiro toque na
@@ -907,7 +907,7 @@ copyBtn.addEventListener("click", function(){
   function updateButton(){
     btn.classList.toggle("is-on", enabled);
     btn.setAttribute("aria-pressed", enabled ? "true" : "false");
-    btn.setAttribute("aria-label", enabled ? "Desativar som de energia do MAX" : "Ativar som de energia do MAX");
+    btn.setAttribute("aria-label", enabled ? "Desativar som ambiente do MAX" : "Ativar som ambiente do MAX");
     if(label) label.textContent = enabled ? "Som ligado" : "Ativar som";
   }
 
@@ -916,14 +916,6 @@ copyBtn.addEventListener("click", function(){
     var target = enabled ? baseVolume * scrollFactor() : 0;
     master.gain.cancelScheduledValues(ctx.currentTime);
     master.gain.setTargetAtTime(target, ctx.currentTime, 0.09);
-  }
-
-  function noiseBuffer(seconds){
-    var len = Math.floor(ctx.sampleRate * seconds);
-    var buffer = ctx.createBuffer(1, len, ctx.sampleRate);
-    var data = buffer.getChannelData(0);
-    for(var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-    return buffer;
   }
 
   function build(){
@@ -938,7 +930,7 @@ copyBtn.addEventListener("click", function(){
     master.gain.value = 0;
     master.connect(comp);
 
-    /* reverberação simples, para as partículas soarem espaçosas */
+    /* reverberação simples, para o ambiente soar espaçoso */
     var verb = ctx.createConvolver();
     var impulseLen = Math.floor(ctx.sampleRate * 2.8);
     var impulse = ctx.createBuffer(2, impulseLen, ctx.sampleRate);
@@ -969,82 +961,90 @@ copyBtn.addEventListener("click", function(){
 
     var t0 = ctx.currentTime + 0.06;
 
-    /* --- núcleo: energia constante por baixo, respirando devagar --- */
-    var coreFilter = ctx.createBiquadFilter(); coreFilter.type = "lowpass";
-    coreFilter.frequency.value = 620;
-    lfo(0.06, 190, coreFilter.frequency, t0);
-    var coreGain = ctx.createGain();
-    coreGain.gain.setValueAtTime(0, t0);
-    coreGain.gain.linearRampToValueAtTime(0.34, t0 + 1.4);
-    lfo(0.08, 0.06, coreGain.gain, t0);
-    coreFilter.connect(coreGain); send(coreGain, 0.5);
-    [[65.41, "sine", 0.15], [98, "sine", 0.1], [130.81, "triangle", 0.075],
-     [196, "sine", 0.05], [261.63, "triangle", 0.034]].forEach(function(spec){
-      var osc = ctx.createOscillator(); osc.type = spec[1]; osc.frequency.value = spec[0];
-      osc.detune.value = Math.random() * 8 - 4;
-      var g = ctx.createGain(); g.gain.value = spec[2];
-      osc.connect(g); g.connect(coreFilter);
+    /* --- fundo grave: zumbido profundo, bem baixo e constante,
+           respirando bem devagar por baixo de tudo --- */
+    var deepFilter = ctx.createBiquadFilter(); deepFilter.type = "lowpass";
+    deepFilter.frequency.value = 240;
+    lfo(0.04, 55, deepFilter.frequency, t0);
+    var deepGain = ctx.createGain();
+    deepGain.gain.setValueAtTime(0, t0);
+    deepGain.gain.linearRampToValueAtTime(0.42, t0 + 2.2);
+    lfo(0.05, 0.055, deepGain.gain, t0);
+    deepFilter.connect(deepGain); send(deepGain, 0.35);
+    [[55, 0.22], [82.41, 0.15], [110, 0.09]].forEach(function(spec){
+      var osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = spec[0];
+      var g = ctx.createGain(); g.gain.value = spec[1];
+      osc.connect(g); g.connect(deepFilter);
       osc.start(t0);
     });
 
-    /* --- fluxos de partículas orbitando: ruído filtrado que gira
-           de um lado para o outro, sem começo nem clímax --- */
-    [
-      {rate:0.05,  freq:900,  sweep:520,  q:11, gain:0.03,  panRate:0.045},
-      {rate:0.073, freq:1500, sweep:760,  q:13, gain:0.024, panRate:0.067},
-      {rate:0.11,  freq:2300, sweep:980,  q:15, gain:0.017, panRate:0.093}
-    ].forEach(function(spec){
-      var src = ctx.createBufferSource(); src.buffer = noiseBuffer(4); src.loop = true;
-      var filter = ctx.createBiquadFilter(); filter.type = "bandpass";
-      filter.frequency.value = spec.freq; filter.Q.value = spec.q;
-      lfo(spec.rate, spec.sweep, filter.frequency, t0);
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0, t0);
-      g.gain.linearRampToValueAtTime(spec.gain, t0 + 1.6);
-      lfo(spec.rate * 1.7, spec.gain * 0.55, g.gain, t0);
-      var pan = panner(0);
-      if(pan.pan) lfo(spec.panRate, 0.78, pan.pan, t0);
-      src.connect(filter); filter.connect(g); g.connect(pan); send(pan, 0.45);
-      src.start(t0);
+    /* --- camadas suaves de sintetizador: um acorde espaçoso,
+           cada nota dobrada e levemente desafinada, com o brilho
+           abrindo e fechando bem devagar --- */
+    var padFilter = ctx.createBiquadFilter(); padFilter.type = "lowpass";
+    padFilter.frequency.value = 520;
+    lfo(0.03, 150, padFilter.frequency, t0);
+    var padGain = ctx.createGain();
+    padGain.gain.setValueAtTime(0, t0);
+    padGain.gain.linearRampToValueAtTime(0.34, t0 + 2.6);
+    lfo(0.045, 0.05, padGain.gain, t0);
+    padFilter.connect(padGain); send(padGain, 0.65);
+    [[164.81, 0.05], [220, 0.045], [277.18, 0.038], [329.63, 0.03], [415.3, 0.022]]
+    .forEach(function(spec, idx){
+      [-5, 5].forEach(function(cents){
+        var osc = ctx.createOscillator(); osc.type = "triangle";
+        osc.frequency.value = spec[0];
+        osc.detune.value = cents;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0, t0);
+        g.gain.linearRampToValueAtTime(spec[1], t0 + 2.4 + idx * 0.35);
+        lfo(0.035 + idx * 0.011, spec[1] * 0.35, g.gain, t0);
+        osc.connect(g); g.connect(padFilter);
+        osc.start(t0);
+      });
     });
 
-    /* --- brilho agudo contínuo, tremulando como poeira luminosa --- */
-    [[1244.5, 0.011, 0.13], [1866.5, 0.008, 0.17], [2489, 0.006, 0.21]].forEach(function(spec){
+    /* --- o ar do espaço: ruído marrom bem grave e macio,
+           só para dar profundidade, sem nenhum estalo --- */
+    var airLen = Math.floor(ctx.sampleRate * 6);
+    var airBuffer = ctx.createBuffer(1, airLen, ctx.sampleRate);
+    var airData = airBuffer.getChannelData(0);
+    var last = 0;
+    for(var i = 0; i < airLen; i++){
+      var white = Math.random() * 2 - 1;
+      last = (last + 0.02 * white) / 1.02;
+      airData[i] = last * 3.2;
+    }
+    /* emenda suave do loop, para nunca estalar ao repetir */
+    var fade = Math.floor(ctx.sampleRate * 0.8);
+    for(var j = 0; j < fade; j++){
+      var w = j / fade;
+      airData[airLen - fade + j] = airData[airLen - fade + j] * (1 - w) + airData[j] * w;
+    }
+    var airSrc = ctx.createBufferSource(); airSrc.buffer = airBuffer; airSrc.loop = true;
+    var airFilter = ctx.createBiquadFilter(); airFilter.type = "lowpass";
+    airFilter.frequency.value = 300;
+    lfo(0.025, 70, airFilter.frequency, t0);
+    var airGain = ctx.createGain();
+    airGain.gain.setValueAtTime(0, t0);
+    airGain.gain.linearRampToValueAtTime(0.05, t0 + 3);
+    lfo(0.04, 0.014, airGain.gain, t0);
+    airSrc.connect(airFilter); airFilter.connect(airGain); send(airGain, 0.5);
+    airSrc.start(t0);
+
+    /* --- brilho distante: um agudo muito suave e longe,
+           tremulando devagar, mais sentido do que ouvido --- */
+    [[1174.7, 0.006, 0.05], [1760, 0.004, 0.07]].forEach(function(spec){
       var osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = spec[0];
       var g = ctx.createGain();
       g.gain.setValueAtTime(0, t0);
-      g.gain.linearRampToValueAtTime(spec[1], t0 + 1.8);
-      lfo(spec[2], spec[1] * 0.7, g.gain, t0);
+      g.gain.linearRampToValueAtTime(spec[1], t0 + 3.2);
+      lfo(spec[2], spec[1] * 0.6, g.gain, t0);
       var pan = panner(0);
-      if(pan.pan) lfo(spec[2] * 0.6, 0.5, pan.pan, t0);
-      osc.connect(g); g.connect(pan); send(pan, 0.8);
+      if(pan.pan) lfo(spec[2] * 0.5, 0.45, pan.pan, t0);
+      osc.connect(g); g.connect(pan); send(pan, 0.95);
       osc.start(t0);
     });
-
-    /* --- partículas soltas: pontinhos de energia nascendo e
-           sumindo o tempo todo, em volta da cabeça --- */
-    var particleNotes = [784, 988, 1174.7, 1568, 1760, 2093, 2349.3, 2637, 3135.9, 3520];
-    function spawnParticle(){
-      if(!ctx || ctx.state !== "running" || !enabled || scrollFactor() <= 0.02) return;
-      var at = ctx.currentTime + Math.random() * 0.14;
-      var hz = particleNotes[Math.floor(Math.random() * particleNotes.length)];
-      var osc = ctx.createOscillator(); osc.type = "sine";
-      osc.frequency.value = hz * (1 + (Math.random() - 0.5) * 0.012);
-      var peak = 0.012 + Math.random() * 0.03;
-      var decay = 0.35 + Math.random() * 0.6;
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0, at);
-      g.gain.linearRampToValueAtTime(peak, at + 0.025);
-      g.gain.exponentialRampToValueAtTime(0.001, at + decay);
-      var pan = panner(Math.random() * 1.7 - 0.85);
-      osc.connect(g); g.connect(pan); send(pan, 0.95);
-      osc.start(at); osc.stop(at + decay + 0.1);
-    }
-    setInterval(function(){
-      spawnParticle();
-      if(Math.random() < 0.6) spawnParticle();
-      if(Math.random() < 0.25) spawnParticle();
-    }, 170);
 
     return true;
   }
