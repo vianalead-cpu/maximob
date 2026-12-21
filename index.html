@@ -11,6 +11,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* Só esconde elementos para animar se houver JS e o usuário não pedir menos movimento */
+if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  document.documentElement.classList.add("motion-ok");
+}
+</script>
 <style>
 :root{
   --bg:#081320; --bg2:#0d1c2e; --panel:rgba(220,227,236,.06); --line:rgba(220,227,236,.16);
@@ -19,7 +25,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:"Inter",system-ui,sans-serif;color:var(--fg);background:var(--bg);line-height:1.55;
+body{margin:0;font-family:"Inter",system-ui,sans-serif;color:var(--fg);background:var(--bg);line-height:1.55;overflow-x:clip;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 h1,h2,h3{font-family:"Manrope",sans-serif;line-height:1.1;margin:0;font-weight:800}
 p{margin:0}
@@ -30,45 +36,86 @@ button,input{font:inherit}
 .gold{color:var(--gold)}
 
 /* nav */
-.nav{position:sticky;top:0;z-index:50;background:rgba(8,19,32,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.nav-in{display:flex;align-items:center;gap:14px;min-height:62px}
+.nav{position:sticky;top:0;z-index:50;background:rgba(8,19,32,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+  transition:background .35s ease,box-shadow .35s ease}
+.nav.scrolled{background:rgba(8,19,32,.94);box-shadow:0 12px 34px rgba(0,0,0,.38)}
+.nav-in{display:flex;align-items:center;gap:14px;min-height:62px;transition:min-height .35s ease}
+.nav.scrolled .nav-in{min-height:54px}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;z-index:2;
+  background:linear-gradient(90deg,var(--teal),var(--teal-bright),var(--gold));border-radius:0 2px 2px 0}
 .brand{display:flex;align-items:center;gap:11px;font-family:"Manrope",sans-serif;font-weight:800;letter-spacing:.04em;text-decoration:none;padding:8px 0}
 .brand .orb{width:34px;height:34px;border-radius:50%;flex:none;
   background:radial-gradient(circle at 38% 38%,#bff3f6 0,#3ec6cf 32%,#136b78 68%,#0a2e3d 100%);
   box-shadow:0 0 0 1px rgba(62,198,207,.5),0 0 18px rgba(40,168,176,.55)}
+.motion-ok .brand .orb{animation:orbPulse 3.6s ease-in-out infinite}
+@keyframes orbPulse{0%,100%{box-shadow:0 0 0 1px rgba(62,198,207,.5),0 0 14px rgba(40,168,176,.4)}
+  50%{box-shadow:0 0 0 1px rgba(62,198,207,.75),0 0 26px rgba(40,168,176,.75)}}
 .brand small{display:block;font-family:"Inter",sans-serif;font-weight:600;font-size:11px;color:var(--teal-bright);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.nav-links{display:flex;gap:6px;margin-left:auto}
+.nav-links a{position:relative;padding:9px 13px;border-radius:999px;text-decoration:none;font-family:"Manrope",sans-serif;
+  font-weight:600;font-size:14.5px;color:var(--muted);transition:color .25s ease,background .25s ease}
+.nav-links a::after{content:"";position:absolute;left:13px;right:13px;bottom:5px;height:2px;border-radius:2px;
+  background:var(--teal-bright);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.22,.61,.36,1)}
+.nav-links a:hover{color:var(--fg)}
+.nav-links a.active{color:var(--fg);background:rgba(40,168,176,.14)}
+.nav-links a.active::after{transform:scaleX(1)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:13px 24px;border-radius:999px;
-  border:0;cursor:pointer;font-weight:700;text-decoration:none;font-size:15.5px;text-align:center;font-family:"Manrope",sans-serif}
+  border:0;cursor:pointer;font-weight:700;text-decoration:none;font-size:15.5px;text-align:center;font-family:"Manrope",sans-serif;
+  transition:transform .25s ease,box-shadow .25s ease,background .25s ease,border-color .25s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
 .btn-primary{background:linear-gradient(135deg,var(--teal-bright),var(--teal));color:#04222a;box-shadow:0 10px 28px rgba(40,168,176,.35)}
-.btn-primary:hover{background:linear-gradient(135deg,#54d3dc,var(--teal))}
+.btn-primary:hover{background:linear-gradient(135deg,#54d3dc,var(--teal));box-shadow:0 16px 36px rgba(40,168,176,.45)}
 .btn-ghost{background:rgba(220,227,236,.06);color:var(--fg);border:1px solid var(--line)}
 .btn-ghost:hover{border-color:var(--teal)}
-.btn-nav{min-height:43px;padding:9px 18px;white-space:nowrap;margin-left:auto;font-size:14.5px}
+.btn-nav{min-height:43px;padding:9px 18px;white-space:nowrap;font-size:14.5px}
+@media(max-width:820px){.nav-links{display:none}.btn-nav{margin-left:auto}}
 @media(max-width:480px){.brand small{display:none}.btn-nav{padding:9px 13px;font-size:13.5px}.nav-in{gap:8px}}
 
 /* hero — imagem no topo, texto abaixo em fundo limpo */
-.hero{background:var(--bg)}
-.hero-figure{position:relative;margin:0}
-.hero-img{display:block;width:100%;height:clamp(260px,44vw,520px);object-fit:cover;object-position:center 38%;background:#0a1a2c}
-.hero-figure::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;
+.hero{background:var(--bg);scroll-margin-top:70px}
+.hero-figure{position:relative;margin:0;overflow:hidden}
+.hero-img{display:block;width:100%;height:clamp(260px,44vw,520px);object-fit:cover;object-position:center 38%;background:#0a1a2c;
+  transform:scale(1.12);will-change:transform}
+.hero-figure::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;pointer-events:none;
   background:linear-gradient(180deg,rgba(8,19,32,0),var(--bg))}
-.hero-in{padding:38px 0 64px}
+.hero-in{padding:38px 20px 64px}
+.motion-ok .hero-in>*{animation:riseIn .85s cubic-bezier(.22,.61,.36,1) both}
+.motion-ok .hero-in>*:nth-child(2){animation-delay:.12s}
+.motion-ok .hero-in>*:nth-child(3){animation-delay:.24s}
+.motion-ok .hero-in>*:nth-child(4){animation-delay:.36s}
+.motion-ok .hero-in>*:nth-child(5){animation-delay:.55s}
+@keyframes riseIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+.scroll-cue{display:inline-flex;align-items:center;gap:10px;margin-top:38px;text-decoration:none;
+  font-family:"Manrope",sans-serif;font-weight:600;font-size:13.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  transition:color .25s ease}
+.scroll-cue:hover{color:var(--teal-bright)}
+.scroll-cue .cue-line{position:relative;width:1px;height:38px;background:rgba(220,227,236,.22);overflow:hidden}
+.scroll-cue .cue-line::after{content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;background:var(--teal-bright)}
+.motion-ok .scroll-cue .cue-line::after{animation:cueDrop 2.2s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes cueDrop{0%{top:-40%}60%,100%{top:110%}}
 .hero .kicker{font-family:"Manrope",sans-serif;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .hero h1{font-size:clamp(38px,6.4vw,70px);letter-spacing:-.01em;margin:12px 0 16px;max-width:16ch}
 .hero .lead{font-size:clamp(18px,2.6vw,24px);font-weight:500;color:var(--fg);max-width:36rem;line-height:1.45}
 .hero .lead .dim{color:var(--muted)}
 .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-@media(max-width:640px){.hero-img{height:56vw;object-position:center 30%}.hero-in{padding:30px 0 52px}}
+@media(max-width:640px){.hero-img{height:56vw;object-position:center 30%}.hero-in{padding:30px 20px 52px}}
 
 /* o que o MAX faz */
-section{padding:76px 0}
+section{padding:76px 0;scroll-margin-top:64px}
 .sec-head{max-width:48rem;margin-bottom:14px}
 .sec-head h2{font-size:clamp(30px,4.6vw,46px);margin-bottom:14px}
 .sec-head p{color:var(--muted);font-size:17.5px;max-width:42rem}
 .sec-head p strong{color:var(--fg)}
 .moves{margin-top:26px;border-bottom:1px solid var(--line)}
-.move{display:grid;grid-template-columns:76px 1fr 1.15fr;gap:22px;align-items:baseline;padding:30px 0;border-top:1px solid var(--line)}
-.move .n{font-family:"Manrope",sans-serif;font-weight:800;font-size:15px;color:var(--gold);letter-spacing:.1em}
+.move{display:grid;grid-template-columns:76px 1fr 1.15fr;gap:22px;align-items:baseline;padding:30px 14px;margin:0 -14px;
+  border-top:1px solid var(--line);border-radius:16px;transition:background .35s ease}
+.move:hover{background:rgba(220,227,236,.045)}
+.move .n{position:relative;font-family:"Manrope",sans-serif;font-weight:800;font-size:15px;color:var(--gold);letter-spacing:.1em;padding-bottom:10px}
+.move .n::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:34px;border-radius:2px;background:var(--gold);
+  transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.22,.61,.36,1) .25s}
+.move.in .n::after{transform:scaleX(1)}
+html:not(.motion-ok) .move .n::after{transform:scaleX(1)}
 .move h3{font-size:clamp(21px,3vw,27px)}
 .move p{color:var(--muted);font-size:16.5px}
 .move p strong{color:var(--fg)}
@@ -81,7 +128,10 @@ section{padding:76px 0}
 .union .union-lead{color:var(--muted);font-size:17px;max-width:44rem}
 .union .union-lead strong{color:var(--fg)}
 .union-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:26px;align-items:stretch;margin-top:34px}
-.union-side{background:rgba(8,19,32,.45);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.union-side{background:rgba(8,19,32,.45);border:1px solid var(--line);border-radius:var(--radius);padding:26px;
+  transition:border-color .35s ease,transform .35s ease}
+.union-side:hover{border-color:rgba(62,198,207,.5);transform:translateY(-3px)}
+.union-side.reading:hover{border-color:rgba(240,180,90,.55)}
 .union-side .tag{display:inline-block;font-family:"Manrope",sans-serif;font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-bright);margin-bottom:12px}
 .union-side.reading .tag{color:var(--gold)}
 .union-side h4{font-family:"Manrope",sans-serif;font-weight:800;font-size:21px;line-height:1.2;margin:0 0 10px}
@@ -89,16 +139,22 @@ section{padding:76px 0}
 .union-side p strong{color:var(--fg)}
 .union-plus{align-self:center;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
   font-family:"Manrope",sans-serif;font-weight:800;font-size:24px;color:#04222a;
-  background:linear-gradient(135deg,var(--teal-bright),var(--teal));box-shadow:0 10px 26px rgba(40,168,176,.4)}
+  background:linear-gradient(135deg,var(--teal-bright),var(--teal));box-shadow:0 10px 26px rgba(40,168,176,.4);
+  transition:transform .8s cubic-bezier(.34,1.56,.64,1) .45s}
+.motion-ok .union:not(.in) .union-plus{transform:scale(.4) rotate(-90deg);opacity:0}
+.motion-ok .union.in .union-plus{transform:scale(1) rotate(0);opacity:1}
 .union-result{margin-top:30px;font-family:"Manrope",sans-serif;font-weight:700;font-size:clamp(18px,2.6vw,22px);line-height:1.4;max-width:52rem}
 @media(max-width:760px){.union-grid{grid-template-columns:1fr;gap:16px}.union-plus{justify-self:center}}
 
 /* visita */
 .visit{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 55%,var(--bg) 100%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .visit-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:40px;align-items:center;margin-top:34px}
-.visit-img{width:100%;height:auto;display:block;border-radius:var(--radius);border:1px solid var(--line);background:#0a1a2c}
+.visit-media{margin:0;overflow:hidden;border-radius:var(--radius);border:1px solid var(--line);background:#0a1a2c}
+.visit-img{width:100%;height:auto;display:block;transform:scale(1.14);will-change:transform}
 .visit-points{display:grid;gap:14px}
-.vp{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.vp{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px;
+  transition:border-color .35s ease,transform .35s ease,background .35s ease}
+.vp:hover{border-color:rgba(62,198,207,.45);transform:translateX(4px)}
 .vp h3{font-size:20px;margin-bottom:8px}
 .vp p{color:var(--muted);font-size:15.5px}
 .vp.final{background:rgba(40,168,176,.14);border-color:rgba(62,198,207,.45)}
@@ -107,11 +163,16 @@ section{padding:76px 0}
 
 /* curiosidade + CTA — imagem como faixa no topo da seção, texto abaixo */
 .curiosity{background:var(--bg)}
-.curiosity-img{display:block;width:100%;height:clamp(200px,32vw,360px);object-fit:cover;object-position:center 62%;background:#0a1a2c;
-  border-radius:28px;border:1px solid var(--line);margin-bottom:44px}
+.curiosity-media{margin:0 0 44px;overflow:hidden;border-radius:28px;border:1px solid var(--line);background:#0a1a2c}
+.curiosity-img{display:block;width:100%;height:clamp(200px,32vw,360px);object-fit:cover;object-position:center 62%;
+  transform:scale(1.14);will-change:transform}
 .questions{border-bottom:1px solid var(--line);margin:30px 0 40px}
-.q{display:grid;grid-template-columns:64px 1fr;gap:18px;align-items:baseline;padding:24px 0;border-top:1px solid var(--line)}
-.q .n{font-family:"Manrope",sans-serif;font-weight:800;font-size:15px;color:var(--gold);letter-spacing:.1em}
+.q{display:grid;grid-template-columns:64px 1fr;gap:18px;align-items:baseline;padding:24px 14px;margin:0 -14px;
+  border-top:1px solid var(--line);border-radius:16px;transition:background .35s ease}
+.q:hover{background:rgba(220,227,236,.045)}
+.q .n{font-family:"Manrope",sans-serif;font-weight:800;font-size:15px;color:var(--gold);letter-spacing:.1em;
+  transition:transform .35s ease;display:inline-block}
+.q:hover .n{transform:translateX(4px)}
 .q p{font-family:"Manrope",sans-serif;font-size:clamp(20px,3.2vw,30px);font-weight:700;line-height:1.28;max-width:46rem}
 @media(max-width:560px){.q{grid-template-columns:44px 1fr;gap:10px;padding:20px 0}}
 .cta-box{background:var(--bg2);border:1px solid var(--line);border-radius:28px;
@@ -129,19 +190,19 @@ form{display:grid;gap:16px;align-content:start}
 .chip{cursor:pointer}
 .chip input{position:absolute;opacity:0;width:1px;height:1px}
 .chip span{display:inline-flex;align-items:center;min-height:42px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);
-  background:rgba(220,227,236,.06);font-size:14.5px;font-weight:600;color:var(--muted);transition:border-color .15s,color .15s,background .15s}
+  background:rgba(220,227,236,.06);font-size:14.5px;font-weight:600;color:var(--muted);transition:border-color .2s,color .2s,background .2s,transform .2s}
 .chip:hover span{border-color:var(--teal);color:var(--fg)}
-.chip input:checked+span{background:rgba(40,168,176,.2);border-color:var(--teal-bright);color:var(--fg)}
+.chip input:checked+span{background:rgba(40,168,176,.2);border-color:var(--teal-bright);color:var(--fg);transform:scale(1.04)}
 .chip input:focus-visible+span{outline:2px solid var(--teal);outline-offset:2px}
 .faixas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .faixa{cursor:pointer}
 .faixa input{position:absolute;opacity:0;width:1px;height:1px}
 .faixa .box{display:block;height:100%;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:rgba(220,227,236,.06);
-  transition:border-color .15s,background .15s}
+  transition:border-color .2s,background .2s,transform .2s}
 .faixa .box b{display:block;font-family:"Manrope",sans-serif;font-size:15.5px;color:var(--fg)}
 .faixa .box small{color:var(--muted);font-size:13px}
 .faixa:hover .box{border-color:var(--teal)}
-.faixa input:checked+.box{background:rgba(40,168,176,.18);border-color:var(--teal-bright)}
+.faixa input:checked+.box{background:rgba(40,168,176,.18);border-color:var(--teal-bright);transform:translateY(-2px)}
 .faixa input:focus-visible+.box{outline:2px solid var(--teal);outline-offset:2px}
 @media(max-width:480px){.faixas{grid-template-columns:1fr}}
 .field label{display:block;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
@@ -165,24 +226,74 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
   padding:6px 13px;border-radius:999px;font-size:13.5px;border:1px solid rgba(62,198,207,.35)}
 .sign .domain-note{font-size:12.5px}
 @media(max-width:640px){.sign{text-align:left}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* movimento ao rolar — só com JS e sem pedido de menos movimento */
+.motion-ok [data-reveal]{opacity:0;transition:opacity .85s ease,transform .85s cubic-bezier(.22,.61,.36,1);
+  transition-delay:var(--d,0s)}
+.motion-ok [data-reveal="up"]{transform:translateY(34px)}
+.motion-ok [data-reveal="left"]{transform:translateX(-40px)}
+.motion-ok [data-reveal="right"]{transform:translateX(40px)}
+.motion-ok [data-reveal="zoom"]{transform:translateY(22px) scale(.975)}
+.motion-ok [data-reveal].in{opacity:1;transform:none}
+@media(max-width:1180px){
+  .motion-ok [data-reveal="left"],.motion-ok [data-reveal="right"]{transform:translateY(30px)}
+  .motion-ok [data-reveal="left"].in,.motion-ok [data-reveal="right"].in{transform:none}
+}
+
+/* pontos de navegação lateral (desktop) */
+.dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:60;display:grid;gap:14px}
+.dots a{position:relative;display:block;width:10px;height:10px;border-radius:50%;
+  background:rgba(220,227,236,.28);transition:background .3s ease,transform .3s ease}
+.dots a:hover{background:var(--teal-bright);transform:scale(1.25)}
+.dots a.active{background:var(--teal-bright);transform:scale(1.35);
+  box-shadow:0 0 0 4px rgba(62,198,207,.18)}
+.dots a span{position:absolute;right:20px;top:50%;transform:translate(6px,-50%);white-space:nowrap;
+  font-family:"Manrope",sans-serif;font-weight:600;font-size:12.5px;color:var(--fg);
+  background:rgba(13,28,46,.92);border:1px solid var(--line);padding:5px 11px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+.dots a:hover span,.dots a:focus-visible span{opacity:1;transform:translate(0,-50%)}
+@media(max-width:1080px){.dots{display:none}}
+
+/* voltar ao topo */
+.to-top{position:fixed;right:18px;z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid rgba(62,198,207,.45);
+  background:rgba(13,28,46,.92);color:var(--teal-bright);font-size:20px;cursor:pointer;display:grid;place-items:center;
+  bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transition:background .25s ease}
+.to-top[hidden]{display:none}
+.motion-ok .to-top:not([hidden]){animation:toTopIn .4s cubic-bezier(.22,.61,.36,1) both}
+@keyframes toTopIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.to-top:hover{background:rgba(40,168,176,.3)}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .hero-img,.visit-img,.curiosity-img{transform:none}
+}
+@media print{.dots,.to-top,.progress,.scroll-cue,.nav-links{display:none!important}
+  [data-reveal]{opacity:1!important;transform:none!important}}
 </style>
 </head>
 <body>
 
-<header class="nav">
+<header class="nav" id="nav">
   <div class="wrap nav-in">
     <a class="brand" href="#top"><span class="orb" aria-hidden="true"></span><span>MAX<small>Visitas que Vendem</small></span></a>
+    <nav class="nav-links" aria-label="Seções da página">
+      <a href="#solucao" data-spy="solucao">Como funciona</a>
+      <a href="#visita" data-spy="visita">A visita</a>
+      <a href="#agendar" data-spy="agendar">Demonstração</a>
+    </nav>
     <a class="btn btn-primary btn-nav" href="#agendar">Agendar demonstração</a>
   </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
 </header>
 
 <main id="top">
 
   <!-- CAPA -->
-  <div class="hero">
+  <div class="hero" id="inicio">
     <figure class="hero-figure">
-      <img class="hero-img" src="assets/max-abstrato.jpg" width="1600" height="900" fetchpriority="high" decoding="async" alt="Presença digital do MAX: esfera luminosa azul-esverdeada sobre fundo escuro">
+      <img class="hero-img" data-parallax="0.16" src="assets/max-abstrato.jpg" width="1600" height="900" fetchpriority="high" decoding="async" alt="Presença digital do MAX: esfera luminosa azul-esverdeada sobre fundo escuro">
     </figure>
     <div class="wrap hero-in">
       <p class="kicker">Consultoria MAX · Visitas que Vendem</p>
@@ -192,73 +303,74 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
         <a class="btn btn-primary" href="#agendar">Quero conhecer o MAX</a>
         <a class="btn btn-ghost" href="#solucao">Como funciona</a>
       </div>
+      <a class="scroll-cue" href="#solucao"><span class="cue-line" aria-hidden="true"></span>Role para conhecer</a>
     </div>
   </div>
 
   <!-- A SOLUÇÃO -->
   <section id="solucao">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head" data-reveal="up">
         <h2>Do primeiro olhar à <span class="teal">visita agendada</span>.</h2>
         <p>Sem cadastro frio, sem lista de curiosos. O MAX conduz cada pessoa por um caminho simples: ver, se interessar, querer conhecer — e só então agendar.</p>
       </div>
       <div class="moves">
-        <div class="move">
+        <div class="move" data-reveal="up">
           <span class="n">01</span>
           <h3>Desperta o interesse</h3>
           <p>Cada campanha apresenta um imóvel para quem tem perfil para ele. Nada de anúncio genérico falando com todo mundo: a mensagem chega a quem pode se imaginar morando ali.</p>
         </div>
-        <div class="move">
+        <div class="move" data-reveal="up" style="--d:.12s">
           <span class="n">02</span>
           <h3>Qualifica antes de agendar</h3>
           <p>Antes de virar visita, cada interessado passa pela leitura do MAX. Só avança quem tem <strong>perfil e momento compatíveis</strong> — o resto não ocupa a agenda do corretor.</p>
         </div>
-        <div class="move">
+        <div class="move" data-reveal="up" style="--d:.24s">
           <span class="n">03</span>
           <h3>Prepara o corretor</h3>
           <p>Antes do encontro, o corretor se prepara com a leitura do MAX: o que a pessoa procura, o que ela valoriza — <strong>e o que pode fazê-la decidir</strong>.</p>
         </div>
       </div>
 
-      <div class="union">
+      <div class="union" data-reveal="zoom">
         <h3>Ele une a <span class="teal">demanda</span> à <span class="gold">oferta</span>.</h3>
         <p class="union-lead">Por trás disso, duas inteligências trabalham juntas — uma de cada lado do encontro.</p>
         <div class="union-grid">
-          <div class="union-side">
+          <div class="union-side" data-reveal="left" style="--d:.15s">
             <span class="tag">Pixel inteligente</span>
             <h4>Campanhas que aprendem a acertar</h4>
             <p>A <strong>consultoria MAX</strong> desenvolve um pixel inteligente nas plataformas de redes sociais para gerar campanhas cada vez mais qualificadas — estratégias de <strong>baixo custo e alto retorno</strong>, para cada real de mídia trabalhar melhor.</p>
           </div>
           <div class="union-plus" aria-hidden="true">+</div>
-          <div class="union-side reading">
+          <div class="union-side reading" data-reveal="right" style="--d:.15s">
             <span class="tag">Leitura do MAX</span>
             <h4>Quem é a pessoa, qual é o imóvel</h4>
             <p>O MAX lê o <strong>comportamento</strong> e os <strong>interesses</strong> de cada pessoa e cruza com o perfil dos <strong>imóveis escolhidos para a campanha</strong>. É esse cruzamento que separa uma curiosidade passageira de uma intenção de verdade.</p>
           </div>
         </div>
-        <p class="union-result">De um lado, quem quer morar. Do outro, onde morar. <span class="teal">O MAX faz os dois se encontrarem — na visita.</span></p>
+        <p class="union-result" data-reveal="up" style="--d:.3s">De um lado, quem quer morar. Do outro, onde morar. <span class="teal">O MAX faz os dois se encontrarem — na visita.</span></p>
       </div>
     </div>
   </section>
 
   <!-- A VISITA -->
-  <section class="visit">
+  <section class="visit" id="visita">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head" data-reveal="up">
         <h2>No dia da visita, <span class="teal">ninguém está improvisando</span>.</h2>
       </div>
       <div class="visit-grid">
-        <img class="visit-img" src="assets/max-visita.jpg" width="1280" height="960" loading="lazy" decoding="async" alt="Corretora recebendo um casal em visita a um apartamento, com a presença digital do MAX entre eles">
+        <figure class="visit-media" data-reveal="left"><img class="visit-img" data-parallax="0.1" src="assets/max-visita.jpg" width="1280" height="960" loading="lazy" decoding="async" alt="Corretora recebendo um casal em visita a um apartamento, com a presença digital do MAX entre eles"></figure>
         <div class="visit-points">
-          <div class="vp">
+          <div class="vp" data-reveal="right">
             <h3>O cliente chega porque quis</h3>
             <p>Ele viu, se interessou e pediu para conhecer. Não é um nome numa lista: é alguém que já se imaginou morando ali.</p>
           </div>
-          <div class="vp">
+          <div class="vp" data-reveal="right" style="--d:.14s">
             <h3>O corretor chega preparado</h3>
             <p>Preparado para a visita, ele conduz a conversa pelos pontos que importam para aquele cliente — sem perguntas genéricas, sem tempo perdido.</p>
           </div>
-          <div class="vp final">
+          <div class="vp final" data-reveal="right" style="--d:.28s">
             <p>Visita assim não é passeio pelo imóvel. É uma conversa de venda, desde a porta.</p>
           </div>
         </div>
@@ -269,17 +381,17 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
   <!-- CURIOSIDADE + CTA -->
   <section class="curiosity" id="agendar">
     <div class="wrap">
-      <img class="curiosity-img" src="assets/max-abstrato.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="" aria-hidden="true">
-      <div class="sec-head">
+      <figure class="curiosity-media" data-reveal="zoom"><img class="curiosity-img" data-parallax="0.12" src="assets/max-abstrato.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="" aria-hidden="true"></figure>
+      <div class="sec-head" data-reveal="up">
         <h2>O que o MAX enxerga <span class="gold">antes da visita?</span></h2>
         <p>Na demonstração, você acompanha o MAX trabalhando a partir de imóveis reais da sua imobiliária — e vê, ao vivo, o que ele percebe antes do encontro.</p>
       </div>
       <div class="questions">
-        <div class="q"><span class="n">01</span><p>Quais imóveis da sua imobiliária já têm público esperando — e você ainda não sabe?</p></div>
-        <div class="q"><span class="n">02</span><p>O que dá para saber sobre um cliente antes do primeiro aperto de mão?</p></div>
-        <div class="q"><span class="n">03</span><p>Quantas visitas qualificadas a sua imobiliária poderia receber por mês?</p></div>
+        <div class="q" data-reveal="left"><span class="n">01</span><p>Quais imóveis da sua imobiliária já têm público esperando — e você ainda não sabe?</p></div>
+        <div class="q" data-reveal="left" style="--d:.14s"><span class="n">02</span><p>O que dá para saber sobre um cliente antes do primeiro aperto de mão?</p></div>
+        <div class="q" data-reveal="left" style="--d:.28s"><span class="n">03</span><p>Quantas visitas qualificadas a sua imobiliária poderia receber por mês?</p></div>
       </div>
-      <div class="cta-box">
+      <div class="cta-box" data-reveal="zoom">
         <div>
           <h2>Veja o MAX trabalhando, ao vivo.</h2>
           <p class="sub">Uma conversa curta e direta: como funciona, o que ele entrega e se faz sentido para o seu perfil. Responda à enquete rápida ao lado para a demonstração já chegar direcionada ao seu mercado.</p>
@@ -341,8 +453,8 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
 
 <footer>
   <div class="wrap foot">
-    <p class="phrase">Imóvel bom não vende sozinho. <span class="teal">Visita qualificada, sim.</span></p>
-    <div class="sign">
+    <p class="phrase" data-reveal="up">Imóvel bom não vende sozinho. <span class="teal">Visita qualificada, sim.</span></p>
+    <div class="sign" data-reveal="up" style="--d:.15s">
       <b>Max — por Leonardo Viana</b>
       Consultoria MAX · Ajudo imobiliárias a gerarem visitas qualificadas com IA
       <br><span class="domain">maxvisitas.com.br</span>
@@ -351,7 +463,103 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
   </div>
 </footer>
 
+<nav class="dots" aria-label="Navegação por seções">
+  <a href="#top" data-spy="inicio" aria-label="Início"><span>Início</span></a>
+  <a href="#solucao" data-spy="solucao" aria-label="Como funciona"><span>Como funciona</span></a>
+  <a href="#visita" data-spy="visita" aria-label="A visita"><span>A visita</span></a>
+  <a href="#agendar" data-spy="agendar" aria-label="Demonstração"><span>Demonstração</span></a>
+</nav>
+<button class="to-top" id="to-top" type="button" aria-label="Voltar ao topo" hidden>↑</button>
+
 <script>
+/* ===== Movimento e navegação ao rolar ===== */
+(function(){
+  var motionOK = document.documentElement.classList.contains("motion-ok");
+  var nav = document.getElementById("nav");
+  var progress = document.getElementById("progress");
+  var toTop = document.getElementById("to-top");
+  var parallaxEls = motionOK ? document.querySelectorAll("[data-parallax]") : [];
+  var ticking = false;
+
+  function onScroll(){
+    var y = window.pageYOffset || document.documentElement.scrollTop;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (max > 0 ? Math.min(100, (y / max) * 100) : 0) + "%";
+    nav.classList.toggle("scrolled", y > 24);
+    toTop.hidden = !(y > window.innerHeight * 0.9);
+    if(motionOK){
+      for(var i = 0; i < parallaxEls.length; i++){
+        var el = parallaxEls[i];
+        var rect = el.parentElement.getBoundingClientRect();
+        if(rect.bottom < 0 || rect.top > window.innerHeight) continue;
+        var speed = parseFloat(el.getAttribute("data-parallax")) || 0.1;
+        var offset = (rect.top + rect.height / 2 - window.innerHeight / 2) * -speed;
+        var limit = rect.height * 0.06;
+        offset = Math.max(-limit, Math.min(limit, offset));
+        el.style.transform = "scale(1.14) translateY(" + offset.toFixed(1) + "px)";
+      }
+    }
+    ticking = false;
+  }
+  function requestScroll(){
+    if(!ticking){ ticking = true; window.requestAnimationFrame(onScroll); }
+  }
+  window.addEventListener("scroll", requestScroll, {passive:true});
+  window.addEventListener("resize", requestScroll);
+  onScroll();
+
+  toTop.addEventListener("click", function(){
+    window.scrollTo({top:0, behavior: motionOK ? "smooth" : "auto"});
+  });
+
+  /* Revela os blocos conforme entram na tela */
+  var revealEls = document.querySelectorAll("[data-reveal]");
+  function reveal(el){
+    if(el.classList.contains("in")) return;
+    el.classList.add("in");
+    /* Depois da entrada, solta o atributo para o hover responder sem atraso */
+    var delay = parseFloat(getComputedStyle(el).getPropertyValue("--d")) || 0;
+    setTimeout(function(){ el.removeAttribute("data-reveal"); }, 950 + delay * 1000);
+  }
+  if(motionOK && "IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){ reveal(entry.target); io.unobserve(entry.target); }
+      });
+    }, {threshold:0.12, rootMargin:"0px 0px -6% 0px"});
+    revealEls.forEach(function(el){ io.observe(el); });
+    /* Segurança: nada que já esteja na tela fica invisível */
+    setTimeout(function(){
+      revealEls.forEach(function(el){
+        var r = el.getBoundingClientRect();
+        if(r.top < window.innerHeight && r.bottom > 0) reveal(el);
+      });
+    }, 2600);
+  } else {
+    revealEls.forEach(function(el){ el.classList.add("in"); el.removeAttribute("data-reveal"); });
+  }
+
+  /* Marca a seção atual no menu e nos pontos laterais */
+  var spyLinks = document.querySelectorAll("[data-spy]");
+  function setActive(id){
+    spyLinks.forEach(function(a){
+      a.classList.toggle("active", a.getAttribute("data-spy") === id);
+    });
+  }
+  if("IntersectionObserver" in window){
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting) setActive(entry.target.id || "inicio");
+      });
+    }, {rootMargin:"-38% 0px -52% 0px"});
+    ["inicio","solucao","visita","agendar"].forEach(function(id){
+      var sec = document.getElementById(id);
+      if(sec) spy.observe(sec);
+    });
+  }
+  setActive("inicio");
+})();
+
 var form = document.getElementById("cta-form");
 var out = document.getElementById("msg-out");
 var copyBtn = document.getElementById("copy-btn");
