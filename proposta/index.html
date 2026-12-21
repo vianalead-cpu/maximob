@@ -110,7 +110,7 @@ button{background:#0c1c2e;color:#eef4fb;border:1px solid #1d3550;border-radius:9
 <div id="empresa-box" style="display:none;margin-top:22px"><input id="empresa" placeholder="Nome da empresa" style="background:#07111d;color:#eef4fb;border:1px solid #d9b45b;border-radius:12px;padding:14px 18px;width:min(480px,90%);font-size:17px"></div>
 <div><button class="cta" style="border:0;cursor:pointer" onclick="fechar()">VAMOS FECHAR O PILOTO</button></div><p class="sub">MAX — por Leonardo Viana</p></section>
 
-<section class="slide" id="sucesso" style="align-items:flex-start"><img class="bg" src="../apresentacao/assets/max-comemoracao-equipe-v2.webp" style="opacity:1"><video class="bg" autoplay muted loop playsinline style="opacity:.35;mix-blend-mode:screen"><source src="../apresentacao/assets/max-capa-hd.mp4"></video><div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,17,29,.82),rgba(7,17,29,.15) 55%,transparent);z-index:-1"></div><div style="max-width:520px">
+<section class="slide" id="sucesso" style="align-items:flex-start"><img class="bg" src="../apresentacao/assets/max-comemoracao-equipe-v2.webp" style="opacity:1"><video id="sucesso-video" class="bg" autoplay loop playsinline style="opacity:.35;mix-blend-mode:screen"><source src="../apresentacao/assets/max-capa-hd.mp4"></video><div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,17,29,.82),rgba(7,17,29,.15) 55%,transparent);z-index:-1"></div><div style="max-width:520px">
 <div class="k">Piloto fechado</div><h2 id="sucesso-empresa"></h2><p class="sub" id="sucesso-dados"></p>
 <p style="font-size:clamp(28px,4.5vw,46px);font-weight:800;color:#d9b45b;line-height:1.15;margin-top:22px;white-space:nowrap">Sucesso para toda a equipe!</p></div></section>
 <div class="nav"><button onclick="go(-1)">← Voltar</button><button id="next" onclick="go(1)">Próximo →</button></div>
@@ -126,6 +126,6 @@ function checar(){const f=document.querySelector('input[name=faixa]:checked'),o=
 document.querySelectorAll('input[name=faixa],input[name=opcao]').forEach(r=>r.addEventListener('change',checar));
 function fechar(){const f=document.querySelector('input[name=faixa]:checked'),o=document.querySelector('input[name=opcao]:checked'),e=document.getElementById('empresa').value.trim();if(!f||!o||!e){alert('Marque a faixa, a opção e escreva o nome da empresa.');return}
 document.getElementById('sucesso-empresa').textContent=e.toUpperCase();
-document.getElementById('sucesso-dados').textContent=f.value+' · '+o.value;i=s.length-1;show()}
+document.getElementById('sucesso-dados').textContent=f.value+' · '+o.value;i=s.length-1;show();const v=document.getElementById('sucesso-video');if(v){v.muted=false;v.play().catch(()=>{})}}
 show();
 </script></body></html>
