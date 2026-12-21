@@ -73,6 +73,40 @@
   .closing.settled .slide-inner{transform:translateY(-2vh)}
   .closing.settled .hero-title{text-shadow:0 4px 44px rgba(34,179,192,.35)}
   .closing.settled .hero-sub{color:#ffffff}
+  /* fechamento emocional: o corretor comemorando a venda */
+  .closing.emotional .slide-inner{align-items:flex-start;text-align:left}
+  .emotional-img{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    object-position:65% 32%;z-index:0;
+  }
+  .slide.active .emotional-img{animation:emotionalZoom 14s cubic-bezier(.22,1,.36,1) forwards}
+  @keyframes emotionalZoom{from{transform:scale(1)}to{transform:scale(1.06)}}
+  .closing.emotional .hero-shade{
+    background:
+      linear-gradient(90deg,rgba(5,13,26,.78) 0%,rgba(5,13,26,.45) 42%,transparent 68%),
+      linear-gradient(180deg,rgba(5,13,26,.22) 0%,transparent 38%,rgba(5,13,26,.88) 100%);
+  }
+  .emotional-title{
+    font-size:clamp(40px,6.8vw,88px);font-weight:800;line-height:1.04;letter-spacing:-.01em;
+    max-width:10.5em;text-shadow:0 4px 44px rgba(0,0,0,.6);
+  }
+  .emotional-title .accent{color:var(--gold)}
+  .emotional-sub{
+    margin-top:20px;font-family:"Manrope",sans-serif;font-weight:700;
+    font-size:clamp(20px,3vw,36px);line-height:1.3;color:#fff;
+    text-shadow:0 2px 22px rgba(0,0,0,.65);
+  }
+  .emotional-sub .accent{color:var(--teal)}
+  @media (max-width:860px){
+    .emotional-img{object-position:72% 28%}
+    .closing.emotional .hero-shade{
+      background:linear-gradient(180deg,rgba(5,13,26,.18) 0%,transparent 34%,rgba(5,13,26,.72) 62%,rgba(5,13,26,.94) 100%);
+    }
+    .emotional-title{font-size:clamp(34px,10vw,48px)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .slide.active .emotional-img{animation:none}
+  }
   .hero-kicker{
     font-family:"Manrope",sans-serif;font-weight:700;letter-spacing:.34em;
     font-size:clamp(11px,1.4vw,14px);color:var(--teal);text-transform:uppercase;
@@ -601,36 +635,16 @@
     </div>
   </section>
 
-  <!-- 6 · VALOR -->
-  <section class="slide" aria-label="O valor da visita qualificada">
-    <div class="slide-bg" aria-hidden="true"><img src="assets/max-poster.jpg" alt="" /><video src="assets/max-capa-hd.mp4" poster="assets/max-poster.jpg" muted loop playsinline preload="metadata" tabindex="-1"></video></div>
-    <div class="slide-inner">
-      <h2 class="slide-title">Não é só interesse real. <span class="accent">É o corretor já capacitado para o atendimento.</span></h2>
-      <div class="value-grid">
-        <article class="value-card" data-reveal>
-          <span class="tag">O cliente</span>
-          <h3>O cliente chega decidido</h3>
-          <p>Não é um cadastro frio: ele pediu a visita depois de conhecer o imóvel.</p>
-        </article>
-        <article class="value-card" data-reveal>
-          <span class="tag">O corretor</span>
-          <h3>Antes da visita, o corretor estuda o cliente</h3>
-          <p>O dossiê do MAX traz necessidades, forma de pensar, comportamento digital e os imóveis escolhidos para o roteiro.</p>
-        </article>
-      </div>
-      <p class="value-final" data-reveal>É assim que a visita vira venda:<br /><span class="accent">cliente decidido, corretor preparado.</span></p>
-    </div>
-  </section>
-
-  <!-- 7 · FECHAMENTO -->
-  <section class="slide closing" aria-label="Fechamento">
-    <video class="hero-video" src="assets/max-capa-hd.mp4" poster="assets/max-poster.jpg"
-           muted playsinline preload="auto" aria-hidden="true"></video>
+  <!-- 6 · FECHAMENTO EMOCIONAL: o corretor comemorando a venda -->
+  <section class="slide closing emotional" aria-label="É assim que a visita vira venda: cliente decidido, corretor preparado">
+    <img class="emotional-img" src="assets/max-corretor-comemorando-venda.webp"
+         alt="O corretor de camisa social comemorando o sucesso da venda, de punho erguido e com as chaves do imóvel na mão, ao entardecer, com os elementos abstratos do MAX ao redor" />
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="slide-inner">
-      <h2 class="hero-title rise">MAX<br /><span class="accent">Visitas que Vendem</span></h2>
-      <p class="hero-sub rise d1">O imóvel certo já está na sua carteira. O cliente já está no digital.</p>
-      <p class="signature rise d2"><strong>MAX</strong> · por Leonardo Viana</p>
+      <p class="hero-kicker rise">MAX · Visitas que Vendem</p>
+      <h2 class="emotional-title rise d1">É assim que a visita <span class="accent">vira venda</span>:</h2>
+      <p class="emotional-sub rise d2">cliente decidido, <span class="accent">corretor preparado</span>.</p>
+      <p class="signature rise d3"><strong>MAX</strong> · por Leonardo Viana</p>
     </div>
   </section>
 
@@ -645,7 +659,7 @@
   </button>
 
   <div class="dots" id="dots" aria-hidden="true"></div>
-  <span class="counter" id="counter">1 / 7</span>
+  <span class="counter" id="counter">1 / 6</span>
 
   <div class="ctrl-right">
     <button class="ctrl-btn sound-waiting" id="btnSound" type="button" aria-label="Ativar som ambiente das capas" aria-pressed="false">
