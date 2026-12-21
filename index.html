@@ -68,6 +68,13 @@ button,input{font:inherit}
 .btn-primary:hover{background:linear-gradient(135deg,#54d3dc,var(--teal));box-shadow:0 16px 36px rgba(40,168,176,.45)}
 .btn-ghost{background:rgba(220,227,236,.06);color:var(--fg);border:1px solid var(--line)}
 .btn-ghost:hover{border-color:var(--teal)}
+.btn[hidden]{display:none}
+.btn-whatsapp{background:linear-gradient(135deg,#2ee06f,#1ebe5b);color:#04331a;min-height:56px;font-size:16.5px;
+  box-shadow:0 12px 30px rgba(37,211,102,.35)}
+.btn-whatsapp:hover{background:linear-gradient(135deg,#45e884,#25d366);box-shadow:0 16px 38px rgba(37,211,102,.45)}
+.btn-whatsapp svg{flex:none}
+.motion-ok .btn-whatsapp:not([hidden]){animation:whatsappIn .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes whatsappIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 .btn-nav{min-height:43px;padding:9px 18px;white-space:nowrap;font-size:14.5px}
 @media(max-width:820px){.nav-links{display:none}.btn-nav{margin-left:auto}}
 @media(max-width:480px){.brand small{display:none}.btn-nav{padding:9px 13px;font-size:13.5px}.nav-in{gap:8px}}
@@ -222,9 +229,11 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
 .foot .phrase{font-family:"Manrope",sans-serif;font-size:clamp(21px,3vw,28px);font-weight:800;max-width:30rem;line-height:1.28}
 .sign{text-align:right;font-size:14.5px;color:var(--muted)}
 .sign b{display:block;font-family:"Manrope",sans-serif;color:var(--fg);font-size:16px}
-.sign .domain{margin-top:9px;display:inline-block;background:rgba(40,168,176,.16);color:var(--teal-bright);font-weight:700;
-  padding:6px 13px;border-radius:999px;font-size:13.5px;border:1px solid rgba(62,198,207,.35)}
-.sign .domain-note{font-size:12.5px}
+.sign .phone{margin-top:9px;display:inline-flex;align-items:center;gap:7px;background:rgba(37,211,102,.14);color:#4ce07f;
+  font-weight:700;padding:8px 15px;border-radius:999px;font-size:14.5px;border:1px solid rgba(37,211,102,.4);
+  text-decoration:none;transition:background .25s ease,border-color .25s ease,transform .25s ease}
+.sign .phone:hover{background:rgba(37,211,102,.24);border-color:rgba(37,211,102,.65);transform:translateY(-1px)}
+.sign .phone svg{flex:none}
 @media(max-width:640px){.sign{text-align:left}}
 
 /* movimento ao rolar — só com JS e sem pedido de menos movimento */
@@ -443,8 +452,9 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
           </div>
           <button class="btn btn-primary" type="submit">Gerar mensagem de agendamento</button>
           <div class="msg-out" id="msg-out" aria-live="polite"></div>
+          <a class="btn btn-whatsapp" id="whatsapp-btn" href="https://wa.me/5562981049078" target="_blank" rel="noopener" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Enviar pelo WhatsApp</a>
           <button class="btn btn-ghost" type="button" id="copy-btn" hidden>Copiar mensagem</button>
-          <p class="copy-note" id="copy-note">Responda à enquete e gere a mensagem pronta — com o seu perfil — para enviar ao Leonardo pelo canal onde você recebeu este material.</p>
+          <p class="copy-note" id="copy-note">Responda à enquete e gere a mensagem pronta — com o seu perfil. Depois é só tocar no botão verde: ela já abre preenchida na conversa do WhatsApp com o Leonardo (62 98104-9078).</p>
         </form>
       </div>
     </div>
@@ -457,8 +467,7 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
     <div class="sign" data-reveal="up" style="--d:.15s">
       <b>Max — por Leonardo Viana</b>
       Consultoria MAX · Ajudo imobiliárias a gerarem visitas qualificadas com IA
-      <br><span class="domain">maxvisitas.com.br</span>
-      <br><span class="domain-note">Domínio de exemplo, apenas ilustrativo.</span>
+      <br><a class="phone" href="https://wa.me/5562981049078" target="_blank" rel="noopener" aria-label="Falar com Leonardo Viana no WhatsApp, 62 98104-9078"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>WhatsApp · 62 98104-9078</a>
     </div>
   </div>
 </footer>
@@ -562,10 +571,10 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
 
 var form = document.getElementById("cta-form");
 var out = document.getElementById("msg-out");
+var whatsappBtn = document.getElementById("whatsapp-btn");
 var copyBtn = document.getElementById("copy-btn");
 var copyNote = document.getElementById("copy-note");
-form.addEventListener("submit", function(e){
-  e.preventDefault();
+function montarMensagem(){
   var nome = document.getElementById("f-nome").value.trim();
   var empresa = document.getElementById("f-empresa").value.trim();
   var cidade = document.getElementById("f-cidade").value.trim();
@@ -583,11 +592,29 @@ form.addEventListener("submit", function(e){
   if(faixaEl) linhas.push("Faixa de valor dos imóveis com que mais trabalho: " + faixaEl.value + ".");
   if(quando) linhas.push("Melhor momento para mim: " + quando + ".");
   linhas.push("Pode me passar os horários disponíveis?");
-  out.textContent = linhas.join("\n");
+  return linhas.join("\n");
+}
+function atualizarMensagem(){
+  var mensagem = montarMensagem();
+  out.textContent = mensagem;
+  /* A mensagem já vai preenchida na janela de envio do WhatsApp */
+  whatsappBtn.href = "https://wa.me/5562981049078?text=" + encodeURIComponent(mensagem);
+}
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+  atualizarMensagem();
   out.classList.add("show");
+  whatsappBtn.hidden = false;
   copyBtn.hidden = false;
-  copyNote.textContent = "Mensagem pronta. Copie e envie ao Leonardo pelo canal onde você recebeu este material.";
-  out.scrollIntoView({behavior:"smooth", block:"nearest"});
+  copyNote.textContent = "Mensagem pronta. Toque no botão verde: ela já abre preenchida na conversa do WhatsApp com o Leonardo (62 98104-9078) — é só enviar.";
+  whatsappBtn.scrollIntoView({behavior:"smooth", block:"nearest"});
+});
+/* Se a pessoa ajustar algum dado depois de gerar, a mensagem acompanha */
+form.addEventListener("input", function(){
+  if(!whatsappBtn.hidden) atualizarMensagem();
+});
+form.addEventListener("change", function(){
+  if(!whatsappBtn.hidden) atualizarMensagem();
 });
 copyBtn.addEventListener("click", function(){
   var texto = out.textContent;
