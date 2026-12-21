@@ -82,14 +82,14 @@ button,input{font:inherit}
 @media(max-width:900px){.nav-links{display:none}.btn-nav{margin-left:auto}}
 @media(max-width:480px){.brand small{display:none}.btn-nav{padding:9px 13px;font-size:13.5px}.nav-in{gap:8px}}
 
-/* hero — imagem no topo, texto abaixo em fundo limpo */
-.hero{background:var(--bg);scroll-margin-top:70px}
-.hero-figure{position:relative;margin:0;overflow:hidden}
-.hero-img{display:block;width:100%;height:clamp(260px,44vw,520px);object-fit:cover;object-position:center 38%;background:#0a1a2c;
-  transform:scale(1.12);will-change:transform}
-.hero-figure::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(8,19,32,0),var(--bg))}
-.hero-in{padding:38px 20px 64px}
+/* hero — o MAX de fundo na capa inteira, texto integrado sobre
+   a animação, sem degradê dividindo vídeo e texto */
+.hero{position:relative;overflow:hidden;isolation:isolate;background:#04101f;scroll-margin-top:70px}
+.hero-figure{position:absolute;inset:0;margin:0;overflow:hidden;z-index:0}
+.hero-img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 34%;background:#0a1a2c;
+  transform:scale(1.12);will-change:transform;filter:brightness(.78) saturate(1.05)}
+.hero-in{position:relative;z-index:2;padding:clamp(320px,44vh,460px) 20px 64px;
+  text-shadow:0 2px 26px rgba(2,10,20,.72),0 1px 6px rgba(2,10,20,.6)}
 .motion-ok .hero-in>*{animation:riseIn .85s cubic-bezier(.22,.61,.36,1) both}
 .motion-ok .hero-in>*:nth-child(2){animation-delay:.12s}
 .motion-ok .hero-in>*:nth-child(3){animation-delay:.24s}
@@ -107,8 +107,10 @@ button,input{font:inherit}
 .hero .kicker{font-family:"Manrope",sans-serif;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .hero h1{font-size:clamp(38px,6.4vw,70px);letter-spacing:-.01em;margin:12px 0 16px;max-width:16ch}
 .hero .lead{font-size:clamp(18px,2.6vw,24px);font-weight:500;color:var(--fg);max-width:36rem;line-height:1.45}
-.hero .lead .dim{color:var(--muted)}
+.hero .lead .dim{color:#c9d8e6}
 .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.hero .btn-ghost{background:rgba(8,19,32,.55);backdrop-filter:blur(6px)}
+.hero .scroll-cue{color:#c9d8e6}
 @media(min-width:900px){
   .hero-in{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);column-gap:56px;align-items:end}
   .hero .kicker{grid-column:1/-1}
@@ -117,7 +119,8 @@ button,input{font:inherit}
   .hero-ctas{grid-column:2;margin-top:24px}
   .scroll-cue{grid-column:1;margin-top:34px}
 }
-@media(max-width:640px){.hero-img{height:56vw;object-position:center 30%}.hero-in{padding:30px 20px 52px}}
+@media(max-width:640px){.hero-img{object-position:center 26%;filter:brightness(.68) saturate(1.05)}
+  .hero-in{padding:clamp(250px,36vh,320px) 20px 52px}}
 
 /* o que o MAX faz */
 section{padding:76px 0;scroll-margin-top:64px}
@@ -167,8 +170,16 @@ html:not(.motion-ok) .move .n::after{transform:scaleX(1)}
 /* visita */
 .visit{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 55%,var(--bg) 100%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .visit-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:40px;align-items:center;margin-top:34px}
-.visit-media{margin:0;overflow:hidden;border-radius:var(--radius);border:1px solid var(--line);background:#0a1a2c}
-.visit-img{width:100%;height:auto;display:block;transform:scale(1.14);will-change:transform}
+.visit-media{position:relative;margin:0;overflow:hidden;border-radius:var(--radius);border:1px solid var(--line);background:#0a1a2c}
+.visit-video{display:block;width:100%;aspect-ratio:1248/704;height:auto;object-fit:cover;background:#0a1a2c}
+.visit-replay{position:absolute;right:14px;bottom:14px;z-index:3;display:inline-flex;align-items:center;gap:8px;
+  min-height:44px;padding:10px 18px;border-radius:999px;cursor:pointer;
+  font-family:"Manrope",sans-serif;font-weight:700;font-size:14px;color:var(--fg);
+  background:rgba(8,25,40,.72);border:1px solid rgba(127,231,239,.55);backdrop-filter:blur(6px);
+  transition:background .25s ease,border-color .25s ease,transform .25s ease}
+.visit-replay:hover{background:rgba(40,168,176,.4);border-color:var(--teal-bright);transform:translateY(-1px)}
+.visit-replay[hidden]{display:none}
+.motion-ok .visit-replay:not([hidden]){animation:whatsappIn .45s cubic-bezier(.34,1.56,.64,1) both}
 .visit-points{display:grid;gap:14px}
 .vp{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px;
   transition:border-color .35s ease,transform .35s ease,background .35s ease}
@@ -393,7 +404,10 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
         <h2>No dia da visita, <span class="teal">ninguém está improvisando</span>.</h2>
       </div>
       <div class="visit-grid">
-        <figure class="visit-media" data-reveal="left"><img class="visit-img" data-parallax="0.1" src="assets/max-visita.jpg" width="1280" height="960" loading="lazy" decoding="async" alt="Corretora recebendo um casal em visita a um apartamento, com a presença digital do MAX entre eles"></figure>
+        <figure class="visit-media" id="visit-media" data-reveal="left">
+          <video class="visit-video" id="visit-video" src="assets/max-visita-corretor.mp4" poster="assets/max-visita-corretor-poster.jpg" width="1248" height="704" muted playsinline webkit-playsinline preload="metadata" aria-label="Cena da visita: corretor homem, de camisa social e sem prancheta, apresentando o imóvel a um casal com postura segura e simpática, enquanto os elementos gráficos abstratos do MAX — núcleo luminoso, anéis orbitais, fluxos de energia e ícones flutuantes — interagem entre eles"></video>
+          <button class="visit-replay" id="visit-replay" type="button" hidden><span aria-hidden="true">↻</span> Rever a cena</button>
+        </figure>
         <div class="visit-points">
           <div class="vp" data-reveal="right">
             <h3>O cliente chega porque quis</h3>
@@ -643,6 +657,74 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
     document.addEventListener("pointerdown", unlock, {passive:true});
     document.addEventListener("keydown", unlock);
   });
+
+  /* Cena da visita no pitch: corretor homem, de camisa social e
+     sem prancheta, apresentando o imóvel ao casal com postura
+     segura e simpática, com os elementos gráficos abstratos do
+     MAX interagindo na própria cena. Toca uma única vez ao
+     entrar na tela, sem loop, e congela no quadro final. Só
+     repete se a pessoa tocar em "Rever a cena". Sem movimento
+     ou com economia de dados, fica o pôster e o botão. */
+  var visitMedia = document.getElementById("visit-media");
+  var visitVideo = document.getElementById("visit-video");
+  var visitReplay = document.getElementById("visit-replay");
+  if(visitMedia && visitVideo && visitReplay){
+    visitVideo.muted = true;
+    visitVideo.defaultMuted = true;
+    visitVideo.removeAttribute("loop");
+    var visitStarted = false;
+    var visitEnded = false;
+    var visitVisible = false;
+    function visitPlay(){
+      var p = visitVideo.play();
+      if(p && p.catch) p.catch(function(){
+        /* Autoplay barrado: oferece o toque para ver a cena */
+        visitReplay.innerHTML = '<span aria-hidden="true">▶</span> Ver a cena';
+        visitReplay.hidden = false;
+      });
+    }
+    function visitStart(){
+      visitEnded = false;
+      visitReplay.hidden = true;
+      visitPlay();
+    }
+    visitVideo.addEventListener("ended", function(){
+      visitEnded = true;
+      visitReplay.innerHTML = '<span aria-hidden="true">↻</span> Rever a cena';
+      visitReplay.hidden = false;
+    });
+    visitReplay.addEventListener("click", function(){
+      visitStarted = true;
+      if(visitVideo.readyState === 0) visitVideo.load();
+      visitVideo.currentTime = 0;
+      visitStart();
+    });
+    if(!motionOK || saveData){
+      visitReplay.innerHTML = '<span aria-hidden="true">▶</span> Ver a cena';
+      visitReplay.hidden = false;
+    } else if("IntersectionObserver" in window){
+      new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          visitVisible = entry.isIntersecting;
+          if(visitEnded) return;
+          if(visitVisible){
+            if(!visitStarted){
+              visitStarted = true;
+              if(visitVideo.readyState === 0) visitVideo.load();
+              visitStart();
+            } else if(visitVideo.paused){
+              visitPlay();
+            }
+          } else if(visitStarted && !visitVideo.paused){
+            visitVideo.pause();
+          }
+        });
+      }, {threshold:0.35}).observe(visitMedia);
+    } else {
+      visitStarted = true;
+      visitStart();
+    }
+  }
 
   /* Revela os blocos conforme entram na tela */
   var revealEls = document.querySelectorAll("[data-reveal]");
