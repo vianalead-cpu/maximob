@@ -21,7 +21,7 @@ button{background:#0c1c2e;color:#eef4fb;border:1px solid #1d3550;border-radius:9
 @media(max-width:700px){.slide{padding:6vh 6vw 14vh;justify-content:flex-start;overflow-y:auto}th,td{padding:10px;font-size:14px}}
 </style></head><body><div id="bar"></div><div id="count"></div>
 <section class="slide"><video class="bg" autoplay muted loop playsinline poster="../apresentacao/assets/max-poster.jpg"><source src="../apresentacao/assets/max-capa-hd.mp4"></video><div class="shade"></div><video id="capa-video" class="bg" autoplay muted loop playsinline poster="../apresentacao/assets/max-poster.jpg"><source src="../apresentacao/assets/max-capa-hd.mp4"></video><div class="shade"></div>
-<div class="k">Proposta · <b class="tipo-cliente">CLIENTE</b></div><h1>MAX <span>Visitas que Vendem</span></h1><p class="sub"><b style="color:#d9b45b;font-size:1.25em">PROJETO PILOTO DE 6 MESES</b><br><br>A partir de agora começa uma nova jornada de conhecimento, transformações e decisões que mudam resultados.</p><div><a href="../apresentacao/" style="display:inline-block;margin-top:26px;background:#2dd4bf;color:#07111d;font-weight:800;letter-spacing:.18em;padding:14px 26px;border-radius:999px;text-decoration:none">APRESENTAÇÃO</a></div></section>
+<div class="k">Proposta · <b class="tipo-cliente">CLIENTE</b></div><h1>MAX <span>Visitas que Vendem</span></h1><p class="sub"><b style="color:#d9b45b;font-size:1.25em">PROJETO PILOTO DE 6 MESES</b><br><br>A partir de agora começa uma nova jornada de conhecimento, transformações e decisões que mudam resultados.</p></section>
 
 
 
@@ -121,7 +121,7 @@ if(!new URLSearchParams(location.search).get('tipo'))document.getElementById('se
 function confirmarPerfil(){const r=document.querySelector('input[name=perfil]:checked');let v=r.value;if(v==='OUTRO')v=(document.getElementById('perfil-outro').value.trim()||'CLIENTE').toUpperCase();
 document.querySelectorAll('.tipo-cliente').forEach(e=>e.textContent=v);document.getElementById('seletor-tipo').style.display='none'}
 </script>
-<div class="nav"><button onclick="go(-1)">← Voltar</button><button id="next" onclick="go(1)">Próximo →</button></div>
+<div class="nav"><a href="../apresentacao/" style="background:#0c1c2e;color:#8fa6bc;border:1px solid #1d3550;border-radius:999px;padding:12px 22px;font-size:15px;text-decoration:none">APRESENTAÇÃO</a><button onclick="go(-1)">← Voltar</button><button id="next" onclick="go(1)">Próximo →</button></div>
 <script>
 let i=0;const s=[...document.querySelectorAll('.slide')];
 function show(){s.forEach((e,n)=>e.classList.toggle('on',n===i));document.getElementById('count').textContent=(i+1)+' / '+s.length;document.getElementById('bar').style.width=((i+1)/s.length*100)+'%';document.getElementById('next').style.display=(i>=s.length-2)?'none':''}
