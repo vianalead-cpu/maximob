@@ -108,6 +108,19 @@ button{background:#0c1c2e;color:#eef4fb;border:1px solid #1d3550;border-radius:9
 <section class="slide" id="sucesso" style="align-items:flex-start"><img class="bg" src="../apresentacao/assets/max-comemoracao-equipe-v2.webp" style="opacity:1"><video id="sucesso-video" class="bg" autoplay muted loop playsinline style="opacity:.35;mix-blend-mode:screen"><source src="../apresentacao/assets/max-capa-hd.mp4"></video><div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,17,29,.82),rgba(7,17,29,.15) 55%,transparent);z-index:-1"></div><div style="max-width:520px">
 <div class="k">Piloto fechado</div><h2 id="sucesso-empresa"></h2><p class="sub" id="sucesso-dados"></p>
 <p style="font-size:clamp(28px,4.5vw,46px);font-weight:800;color:#d9b45b;line-height:1.15;margin-top:22px;white-space:nowrap">Sucesso para toda a equipe!</p></div></section>
+<div id="seletor-tipo" style="display:none;position:fixed;inset:0;background:#07111d;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px">
+<div class="k">Você é</div><h2>Qual é o seu perfil?</h2>
+<label class="card" style="width:min(420px,90%)"><input type="radio" name="perfil" value="CORRETOR"> <b>Corretor</b></label>
+<label class="card" style="width:min(420px,90%)"><input type="radio" name="perfil" value="IMOBILIÁRIA"> <b>Imobiliária</b></label>
+<label class="card" style="width:min(420px,90%)"><input type="radio" name="perfil" value="CONSTRUTORA"> <b>Construtora</b></label>
+<label class="card" style="width:min(420px,90%)"><input type="radio" name="perfil" value="OUTRO" checked> <b>Outro</b></label>
+<input id="perfil-outro" placeholder="Escreva aqui" style="background:#0c1c2e;color:#eef4fb;border:1px solid #1d3550;border-radius:12px;padding:14px 18px;width:min(420px,90%);font-size:17px">
+<button class="cta" style="border:0;cursor:pointer" onclick="confirmarPerfil()">CONTINUAR</button></div>
+<script>
+if(!new URLSearchParams(location.search).get('tipo'))document.getElementById('seletor-tipo').style.display='flex';
+function confirmarPerfil(){const r=document.querySelector('input[name=perfil]:checked');let v=r.value;if(v==='OUTRO')v=(document.getElementById('perfil-outro').value.trim()||'CLIENTE').toUpperCase();
+document.querySelectorAll('.tipo-cliente').forEach(e=>e.textContent=v);document.getElementById('seletor-tipo').style.display='none'}
+</script>
 <div class="nav"><button onclick="go(-1)">← Voltar</button><button id="next" onclick="go(1)">Próximo →</button></div>
 <script>
 let i=0;const s=[...document.querySelectorAll('.slide')];
