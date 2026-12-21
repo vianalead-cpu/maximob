@@ -121,10 +121,10 @@ if(!new URLSearchParams(location.search).get('tipo'))document.getElementById('se
 function confirmarPerfil(){const r=document.querySelector('input[name=perfil]:checked');let v=r.value;if(v==='OUTRO')v=(document.getElementById('perfil-outro').value.trim()||'CLIENTE').toUpperCase();
 document.querySelectorAll('.tipo-cliente').forEach(e=>e.textContent=v);document.getElementById('seletor-tipo').style.display='none'}
 </script>
-<div class="nav"><a href="../apresentacao/" style="background:#0c1c2e;color:#8fa6bc;border:1px solid #1d3550;border-radius:999px;padding:12px 22px;font-size:15px;text-decoration:none">APRESENTAÇÃO</a><button onclick="go(-1)">← Voltar</button><button id="next" onclick="go(1)">Próximo →</button></div>
+<div class="nav"><a id="btn-apresentacao" href="../apresentacao/" style="background:#2dd4bf;color:#07111d;font-weight:800;border:1px solid #1d3550;border-radius:999px;padding:12px 22px;font-size:15px;text-decoration:none">APRESENTAÇÃO</a><button id="btn-voltar" onclick="go(-1)">← Voltar</button><button id="next" onclick="go(1)">Próximo →</button></div>
 <script>
 let i=0;const s=[...document.querySelectorAll('.slide')];
-function show(){s.forEach((e,n)=>e.classList.toggle('on',n===i));document.getElementById('count').textContent=(i+1)+' / '+s.length;document.getElementById('bar').style.width=((i+1)/s.length*100)+'%';document.getElementById('next').style.display=(i>=s.length-2)?'none':''}
+function show(){s.forEach((e,n)=>e.classList.toggle('on',n===i));document.getElementById('count').textContent=(i+1)+' / '+s.length;document.getElementById('bar').style.width=((i+1)/s.length*100)+'%';document.getElementById('next').style.display=(i>=s.length-2)?'none':'';document.getElementById('btn-voltar').style.display=i===0?'none':'';document.getElementById('btn-apresentacao').style.display=i===0?'':'none'}
 function go(d){if(d>0&&i>=s.length-2)return;if(d>0){const steps=[...s[i].querySelectorAll('.step')].filter(e=>e.style.opacity!=='1');if(steps.length){steps[0].style.opacity='1';steps[0].style.transform='none';return}}i=Math.max(0,Math.min(s.length-1,i+d));show()}
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;if(e.key==='ArrowRight'||e.key===' ')go(1);if(e.key==='ArrowLeft')go(-1)});
 let x=null;addEventListener('touchstart',e=>x=e.touches[0].clientX);addEventListener('touchend',e=>{if(x===null)return;let d=e.changedTouches[0].clientX-x;if(Math.abs(d)>50)go(d<0?1:-1);x=null});
