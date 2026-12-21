@@ -77,7 +77,44 @@
   .closing.emotional .slide-inner{align-items:flex-start;text-align:left}
   .emotional-img{
     position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-    object-position:65% 32%;z-index:0;
+    object-position:60% 42%;z-index:0;
+  }
+  /* elementos abstratos do MAX em movimento sobre a cena da equipe:
+     trilhas de luz fluindo, anéis orbitais girando e partículas à deriva */
+  .max-motion{
+    position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;
+    mix-blend-mode:screen;
+  }
+  .max-motion svg{display:block;width:100%;height:100%}
+  .max-motion .stream-base{fill:none;stroke-linecap:round;opacity:.16}
+  .max-motion .stream-flow{
+    fill:none;stroke-linecap:round;opacity:.85;
+    stroke-dasharray:150 1050;stroke-dashoffset:1200;
+  }
+  .max-motion .orbit{fill:none;stroke-linecap:round;transform-origin:1385px 370px}
+  .max-motion .orbit ellipse{fill:none}
+  .max-motion .core-halo{transform-origin:1385px 370px;opacity:.55}
+  .max-motion .particle{opacity:0}
+  .closing.emotional.active .stream-flow{animation:maxStream 7s linear infinite}
+  .closing.emotional.active .stream-flow.s2{animation-duration:9.5s;animation-delay:-3.2s}
+  .closing.emotional.active .stream-flow.s3{animation-duration:12s;animation-delay:-6s}
+  .closing.emotional.active .orbit.o1{animation:maxOrbit 26s linear infinite}
+  .closing.emotional.active .orbit.o2{animation:maxOrbitRev 19s linear infinite}
+  .closing.emotional.active .orbit.o3{animation:maxOrbit 34s linear infinite}
+  .closing.emotional.active .core-halo{animation:maxPulse 4.6s ease-in-out infinite}
+  .closing.emotional.active .particle{animation:maxDrift 8s ease-in-out infinite}
+  @keyframes maxStream{to{stroke-dashoffset:0}}
+  @keyframes maxOrbit{to{transform:rotate(360deg)}}
+  @keyframes maxOrbitRev{to{transform:rotate(-360deg)}}
+  @keyframes maxPulse{
+    0%,100%{transform:scale(.82);opacity:.38}
+    50%{transform:scale(1.18);opacity:.68}
+  }
+  @keyframes maxDrift{
+    0%{transform:translate(0,0);opacity:0}
+    18%{opacity:.95}
+    55%{opacity:.7}
+    100%{transform:translate(var(--dx,40px),var(--dy,-70px));opacity:0}
   }
   .slide.active .emotional-img{animation:emotionalZoom 14s cubic-bezier(.22,1,.36,1) forwards}
   @keyframes emotionalZoom{from{transform:scale(1)}to{transform:scale(1.06)}}
@@ -98,7 +135,13 @@
   }
   .emotional-sub .accent{color:var(--teal)}
   @media (max-width:860px){
-    .emotional-img{object-position:72% 28%}
+    /* no celular a foto ocupa o topo e desvanece para o fundo, para caberem
+       corretor, gerente e a tela do notebook no enquadramento estreito */
+    .emotional-img{
+      height:60%;object-position:76% 32%;
+      -webkit-mask-image:linear-gradient(180deg,#000 76%,transparent 100%);
+      mask-image:linear-gradient(180deg,#000 76%,transparent 100%);
+    }
     .closing.emotional .hero-shade{
       background:linear-gradient(180deg,rgba(5,13,26,.18) 0%,transparent 34%,rgba(5,13,26,.72) 62%,rgba(5,13,26,.94) 100%);
     }
@@ -106,6 +149,11 @@
   }
   @media (prefers-reduced-motion:reduce){
     .slide.active .emotional-img{animation:none}
+    .closing.emotional.active .max-motion *{animation:none!important}
+    .max-motion .particle{opacity:.55}
+  }
+  @media print{
+    .max-motion{display:none}
   }
   .hero-kicker{
     font-family:"Manrope",sans-serif;font-weight:700;letter-spacing:.34em;
@@ -635,11 +683,55 @@
     </div>
   </section>
 
-  <!-- 6 · FECHAMENTO EMOCIONAL: o corretor comemorando a venda -->
+  <!-- 6 · FECHAMENTO EMOCIONAL: o corretor comemorando a venda com a equipe na imobiliária -->
   <section class="slide closing emotional" aria-label="É assim que a visita vira venda: cliente decidido, corretor preparado">
-    <img class="emotional-img" src="assets/max-corretor-comemorando-venda.webp"
-         alt="O corretor de camisa social comemorando o sucesso da venda, de punho erguido e com as chaves do imóvel na mão, ao entardecer, com os elementos abstratos do MAX ao redor" />
+    <img class="emotional-img" src="assets/max-corretor-equipe-imobiliaria.webp"
+         alt="O corretor de camisa social comemorando o sucesso da venda dentro da imobiliária, de punho erguido e sem chave na mão, enquanto o gerente de vendas o cumprimenta com um aperto de mão e a mão no ombro, a equipe de vendas aplaude ao redor e, em destaque na mesa, a tela de um notebook exibe a imagem abstrata do MAX, com trilhas de luz do MAX envolvendo a cena" />
     <div class="hero-shade" aria-hidden="true"></div>
+    <!-- elementos abstratos do MAX em movimento sobre a fotografia -->
+    <div class="max-motion" aria-hidden="true">
+      <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <radialGradient id="maxCoreGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#d9fbff" stop-opacity=".9" />
+            <stop offset="32%" stop-color="#37d5e8" stop-opacity=".45" />
+            <stop offset="100%" stop-color="#22b3c0" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <!-- trilhas de luz fluindo pela cena -->
+        <path class="stream-base" d="M-60 760 C 320 660, 620 850, 980 700 C 1240 595, 1420 610, 1660 520" stroke="#22b3c0" stroke-width="2" />
+        <path class="stream-base" d="M-60 825 C 380 760, 700 905, 1080 760 C 1330 670, 1500 695, 1660 620" stroke="#f2b04e" stroke-width="1.6" />
+        <path class="stream-base" d="M220 175 C 620 85, 980 235, 1260 360 C 1420 430, 1545 432, 1660 378" stroke="#37d5e8" stroke-width="1.6" />
+        <path class="stream-flow" d="M-60 760 C 320 660, 620 850, 980 700 C 1240 595, 1420 610, 1660 520" stroke="#4fe3f2" stroke-width="3.4" />
+        <path class="stream-flow s2" d="M-60 825 C 380 760, 700 905, 1080 760 C 1330 670, 1500 695, 1660 620" stroke="#ffc46b" stroke-width="2.8" />
+        <path class="stream-flow s3" d="M220 175 C 620 85, 980 235, 1260 360 C 1420 430, 1545 432, 1660 378" stroke="#37d5e8" stroke-width="2.6" />
+        <!-- núcleo e anéis orbitais do MAX girando -->
+        <circle class="core-halo" cx="1385" cy="370" r="98" fill="url(#maxCoreGrad)" />
+        <g class="orbit o3" opacity=".5">
+          <ellipse cx="1385" cy="370" rx="385" ry="142" transform="rotate(-6 1385 370)" stroke="#37d5e8" stroke-width="1.6" stroke-dasharray="2 18" />
+        </g>
+        <g class="orbit o1" opacity=".8">
+          <ellipse cx="1385" cy="370" rx="302" ry="106" transform="rotate(-16 1385 370)" stroke="#4fe3f2" stroke-width="2.6" stroke-dasharray="12 15" />
+        </g>
+        <g class="orbit o2" opacity=".75">
+          <ellipse cx="1385" cy="370" rx="216" ry="162" transform="rotate(28 1385 370)" stroke="#ffc46b" stroke-width="2.1" stroke-dasharray="5 13" />
+        </g>
+        <circle cx="1385" cy="370" r="7" fill="#eafcff" opacity=".9" />
+        <!-- partículas à deriva -->
+        <circle class="particle" cx="520" cy="640" r="3.4" fill="#4fe3f2" style="--dx:70px;--dy:-95px;animation-delay:-1.4s;animation-duration:8.5s" />
+        <circle class="particle" cx="700" cy="720" r="2.6" fill="#ffc46b" style="--dx:55px;--dy:-80px;animation-delay:-4s;animation-duration:9.5s" />
+        <circle class="particle" cx="880" cy="610" r="3" fill="#4fe3f2" style="--dx:85px;--dy:-70px;animation-delay:-2.6s;animation-duration:7.8s" />
+        <circle class="particle" cx="1030" cy="700" r="2.4" fill="#ffffff" style="--dx:60px;--dy:-105px;animation-delay:-5.8s;animation-duration:10s" />
+        <circle class="particle" cx="1160" cy="560" r="3.6" fill="#ffc46b" style="--dx:75px;--dy:-85px;animation-delay:-.8s;animation-duration:8.2s" />
+        <circle class="particle" cx="1245" cy="650" r="2.7" fill="#4fe3f2" style="--dx:50px;--dy:-115px;animation-delay:-3.5s;animation-duration:9s" />
+        <circle class="particle" cx="1380" cy="600" r="3.2" fill="#ffc46b" style="--dx:65px;--dy:-90px;animation-delay:-6.4s;animation-duration:8.8s" />
+        <circle class="particle" cx="1470" cy="500" r="2.5" fill="#4fe3f2" style="--dx:45px;--dy:-80px;animation-delay:-2s;animation-duration:7.5s" />
+        <circle class="particle" cx="1080" cy="300" r="2.6" fill="#4fe3f2" style="--dx:80px;--dy:-60px;animation-delay:-4.9s;animation-duration:9.2s" />
+        <circle class="particle" cx="760" cy="260" r="2.3" fill="#ffc46b" style="--dx:70px;--dy:-55px;animation-delay:-1.1s;animation-duration:8.6s" />
+        <circle class="particle" cx="430" cy="520" r="2.5" fill="#ffffff" style="--dx:60px;--dy:-85px;animation-delay:-5.2s;animation-duration:9.8s" />
+        <circle class="particle" cx="1520" cy="700" r="3" fill="#ffc46b" style="--dx:40px;--dy:-100px;animation-delay:-3s;animation-duration:8.4s" />
+      </svg>
+    </div>
     <div class="slide-inner">
       <p class="hero-kicker rise">MAX · Visitas que Vendem</p>
       <h2 class="emotional-title rise d1">É assim que a visita <span class="accent">vira venda</span>:</h2>
