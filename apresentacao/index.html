@@ -269,7 +269,59 @@
   .beat h3{font-size:clamp(19px,2.2vw,27px);font-weight:700;line-height:1.25}
   .beat p{margin-top:8px;font-size:clamp(14.5px,1.6vw,18px);line-height:1.45;color:var(--muted)}
 
-  /* primeiro olhar */
+  /* une a demanda à oferta (pitch): dois cards, uma inteligência de cada lado */
+  .union-slide .slide-bg video{opacity:.62}
+  .union-slide .slide-title{margin-bottom:14px}
+  .union-slide .slide-lead{margin-bottom:clamp(20px,3.6vh,36px)}
+  .union-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(12px,2vw,26px);align-items:stretch}
+  .union-side{
+    background:var(--card);border:1px solid var(--card-border);border-radius:18px;
+    padding:clamp(20px,2.8vw,34px);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    opacity:0;transform:translateY(34px) scale(.97);
+    transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1),border-color .4s,box-shadow .4s;
+  }
+  .union-side.shown{opacity:1;transform:none}
+  .union-side.current{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal-soft),0 18px 44px rgba(0,0,0,.45)}
+  .union-side.reading.current{border-color:var(--gold);box-shadow:0 0 0 1px rgba(242,176,78,.5),0 18px 44px rgba(0,0,0,.45)}
+  .union-side .tag{
+    display:inline-block;font-family:"Manrope",sans-serif;font-weight:700;font-size:12px;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--teal);margin-bottom:14px;
+  }
+  .union-side.reading .tag{color:var(--gold)}
+  .union-side h3{font-size:clamp(21px,2.6vw,32px);font-weight:700;line-height:1.2;margin-bottom:12px}
+  .union-side p{font-size:clamp(15px,1.8vw,19px);line-height:1.55;color:var(--muted)}
+  .union-side p strong{color:var(--fg);font-weight:600}
+  .union-plus{
+    align-self:center;width:52px;height:52px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Manrope",sans-serif;font-weight:800;font-size:28px;color:#04222a;
+    background:linear-gradient(135deg,var(--teal),var(--gold));
+    box-shadow:0 12px 32px rgba(0,0,0,.45);
+  }
+  .union-result{
+    margin-top:clamp(16px,3vh,30px);text-align:center;
+    font-family:"Manrope",sans-serif;font-weight:800;
+    font-size:clamp(20px,3.2vw,38px);line-height:1.3;
+    padding:clamp(18px,2.6vw,30px);
+    border-radius:18px;border:1px solid rgba(242,176,78,.45);
+    background:linear-gradient(90deg,rgba(34,179,192,.14),rgba(242,176,78,.14));
+    opacity:0;transform:translateY(34px) scale(.97);
+    transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1);
+  }
+  .union-result.shown{opacity:1;transform:none}
+  .union-result .accent{color:var(--teal)}
+  @media (max-width:860px){
+    .union-grid{grid-template-columns:1fr;gap:10px}
+    .union-side{padding:16px 18px}
+    .union-plus{justify-self:center;width:42px;height:42px;font-size:23px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .union-side,.union-result{transition:none}
+  }
+  @media print{
+    .union-side,.union-result{opacity:1!important;transform:none!important}
+  }
   .moves{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.8vw,24px)}
   .move h3{font-size:clamp(20px,2.3vw,28px);font-weight:700;margin-bottom:10px;line-height:1.2}
   .move p{font-size:clamp(14.5px,1.6vw,17.5px);line-height:1.55;color:var(--muted)}
@@ -393,7 +445,7 @@
   <!-- 1 · CAPA -->
   <section class="slide cover active" aria-label="Capa">
     <video class="hero-video" src="assets/max-capa-hd.mp4" poster="assets/max-poster.jpg"
-           autoplay muted loop playsinline preload="auto" data-energy-sound aria-hidden="true"></video>
+           autoplay muted loop playsinline preload="auto" data-ambient-sound aria-hidden="true"></video>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="slide-inner">
       <p class="hero-kicker rise">Apresentação</p>
@@ -405,7 +457,7 @@
 
   <!-- 2 · SEGUNDO ARGUMENTO (capa do pitch) -->
   <section class="slide statement" aria-label="Seu próximo cliente ainda não sabe que quer visitar">
-    <div class="slide-bg" aria-hidden="true"><img src="assets/max-poster.jpg" alt="" /><video src="assets/max-capa-hd.mp4" poster="assets/max-poster.jpg" muted loop playsinline preload="auto" data-energy-sound tabindex="-1"></video></div>
+    <div class="slide-bg" aria-hidden="true"><img src="assets/max-poster.jpg" alt="" /><video src="assets/max-capa-hd.mp4" poster="assets/max-poster.jpg" muted loop playsinline preload="auto" data-ambient-sound tabindex="-1"></video></div>
     <div class="slide-inner">
       <h2 class="statement-title">Seu próximo cliente ainda <span class="accent">não sabe que quer visitar</span>.</h2>
       <p class="statement-sub">Ele está nas redes sociais, distraído — até ver o imóvel certo, na hora certa.</p>
@@ -427,29 +479,26 @@
     </div>
   </section>
 
-  <!-- 3 · PRIMEIRO OLHAR (pitch) -->
-  <section class="slide" aria-label="Do primeiro olhar à visita agendada">
+  <!-- 3 · UNE A DEMANDA À OFERTA (pitch): as duas inteligências que trabalham juntas -->
+  <section class="slide union-slide" aria-label="Ele une a demanda à oferta">
     <div class="slide-bg" aria-hidden="true"><img src="assets/max-poster.jpg" alt="" /><video src="assets/max-capa-hd.mp4" poster="assets/max-poster.jpg" muted loop playsinline preload="metadata" tabindex="-1"></video></div>
     <div class="slide-inner">
-      <h2 class="slide-title has-lead">Do primeiro olhar à <span class="accent">visita agendada</span>.</h2>
-      <p class="slide-lead">Sem cadastro frio, sem lista de curiosos. O MAX conduz cada pessoa por um caminho simples: <strong>ver, se interessar, querer conhecer — e só então agendar</strong>.</p>
-      <div class="moves">
-        <article class="move" data-reveal>
-          <span class="move-num">01</span>
-          <h3>Desperta o interesse</h3>
-          <p>Cada campanha apresenta um imóvel para quem tem perfil para ele. Nada de anúncio genérico falando com todo mundo: a mensagem chega a quem pode se imaginar morando ali.</p>
+      <h2 class="slide-title has-lead">Ele une a <span class="accent">demanda</span> à <span class="gold">oferta</span>.</h2>
+      <p class="slide-lead">Por trás disso, duas inteligências trabalham juntas — uma de cada lado do encontro.</p>
+      <div class="union-grid">
+        <article class="union-side" data-reveal>
+          <span class="tag">Pixel inteligente</span>
+          <h3>Campanhas que aprendem a acertar</h3>
+          <p>A <strong>consultoria MAX</strong> desenvolve um pixel inteligente nas plataformas de redes sociais para gerar campanhas cada vez mais qualificadas — estratégias de <strong>baixo custo e alto retorno</strong>, para cada real de mídia trabalhar melhor.</p>
         </article>
-        <article class="move" data-reveal>
-          <span class="move-num">02</span>
-          <h3>O agendamento qualificado</h3>
-          <p>Esse é o objetivo principal — e o grande diferencial do MAX. Quem agenda a visita é o próprio cliente, já qualificado pela campanha: o agendamento nasce do <strong>comportamento</strong> e do <strong>interesse</strong> que ele demonstrou, não de um cadastro frio. A visita já chega qualificada.</p>
-        </article>
-        <article class="move" data-reveal>
-          <span class="move-num">03</span>
-          <h3>Prepara o corretor</h3>
-          <p>Antes do encontro, o corretor se prepara com a leitura do MAX: o que a pessoa procura, o que ela valoriza — <strong>e o que pode fazê-la decidir</strong>.</p>
+        <div class="union-plus" aria-hidden="true">+</div>
+        <article class="union-side reading" data-reveal>
+          <span class="tag">Leitura do MAX</span>
+          <h3>Quem é a pessoa, qual é o imóvel</h3>
+          <p>O MAX lê o <strong>comportamento</strong> e os <strong>interesses</strong> de cada pessoa e cruza com o perfil dos <strong>imóveis escolhidos para a campanha</strong>. É esse cruzamento que separa uma curiosidade passageira de uma intenção de verdade.</p>
         </article>
       </div>
+      <p class="union-result" data-reveal>De um lado, quem quer comprar. Do outro, onde comprar. <span class="accent">O MAX faz os dois se encontrarem — na visita.</span></p>
     </div>
   </section>
 
@@ -594,9 +643,9 @@
   <span class="counter" id="counter">1 / 7</span>
 
   <div class="ctrl-right">
-    <button class="ctrl-btn sound-waiting" id="btnSound" type="button" aria-label="Ativar som de energia das capas" aria-pressed="false">
+    <button class="ctrl-btn sound-waiting" id="btnSound" type="button" aria-label="Ativar som ambiente das capas" aria-pressed="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path class="snd-waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="snd-slash" d="M16 9l6 6M22 9l-6 6"/></svg>
-      <span class="lbl" id="soundLabel">Som de energia</span>
+      <span class="lbl" id="soundLabel">Som ambiente</span>
     </button>
     <button class="ctrl-btn" id="btnFull" type="button" aria-label="Tela cheia">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -777,11 +826,13 @@
 })();
 </script>
 <script>
-/* Som de energia das capas: faixa embutida no próprio vídeo Full HD da capa
-   (assets/max-capa-hd.mp4, 1920x1080) — eletricidade constante em loop, suave,
-   sem estalos nem ruído alto. Toca só na capa da apresentação e na capa do
-   pitch (segunda tela); nas demais telas o vídeo fica mudo. O navegador exige
-   um toque no botão "Som de energia" para liberar o áudio. */
+/* Som ambiente das capas: faixa embutida no próprio vídeo Full HD da capa
+   (assets/max-capa-hd.mp4, 1920x1080) — ambiente cinematográfico grave e
+   espaçoso em loop perfeito de 10s: zumbido profundo bem baixo, camadas
+   suaves de sintetizador e um brilho distante, sem estalos de eletricidade.
+   Toca só na capa da apresentação e na capa do pitch (segunda tela); nas
+   demais telas o vídeo fica mudo. O navegador exige um toque no botão
+   "Som ambiente" para liberar o áudio. */
 (function(){
   var btn = document.getElementById('btnSound');
   var label = document.getElementById('soundLabel');
@@ -791,14 +842,14 @@
   ].filter(function(s){ return !!s; });
   if(!btn || !soundSlides.length) return;
 
-  var TARGET_VOLUME = 0.55; /* fundo discreto: a faixa já é suave (-20,6 LUFS) */
+  var TARGET_VOLUME = 0.55; /* fundo discreto: a faixa já é suave (-21,3 LUFS) */
   var enabled = false;
   var touched = false;
   var wasSoundActive = false;
   var fadeTimer = null;
 
   function soundVideo(slide){
-    return slide ? slide.querySelector('video[data-energy-sound]') : null;
+    return slide ? slide.querySelector('video[data-ambient-sound]') : null;
   }
   function activeSoundSlide(){
     for(var i = 0; i < soundSlides.length; i++){
@@ -828,7 +879,7 @@
     Array.prototype.slice.call(document.querySelectorAll('video')).forEach(function(v){
       if(v !== current){
         v.muted = true;
-        if(v.hasAttribute('data-energy-sound')) v.volume = 0;
+        if(v.hasAttribute('data-ambient-sound')) v.volume = 0;
       }
     });
     if(current){
@@ -850,8 +901,8 @@
     btn.classList.toggle('sound-off', !enabled && touched);
     btn.classList.toggle('sound-waiting', !enabled && !touched);
     btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-    btn.setAttribute('aria-label', enabled ? 'Desligar som de energia das capas' : 'Ativar som de energia das capas');
-    label.textContent = enabled ? 'Som ligado' : 'Som de energia';
+    btn.setAttribute('aria-label', enabled ? 'Desligar som ambiente das capas' : 'Ativar som ambiente das capas');
+    label.textContent = enabled ? 'Som ligado' : 'Som ambiente';
   }
 
   soundSlides.forEach(function(slide){
