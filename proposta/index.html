@@ -21,7 +21,7 @@ button{background:#0c1c2e;color:#eef4fb;border:1px solid #1d3550;border-radius:9
 @media(max-width:700px){.slide{padding:6vh 6vw 14vh;justify-content:flex-start;overflow-y:auto}th,td{padding:10px;font-size:14px}}
 </style></head><body><div id="bar"></div><div id="count"></div>
 <section class="slide"><video class="bg" autoplay muted loop playsinline poster="../apresentacao/assets/max-poster.jpg"><source src="../apresentacao/assets/max-capa-hd.mp4"></video><div class="shade"></div>
-<div class="k">Proposta · <b>CLIENTE</b></div><h1>MAX <span>Visitas que Vendem</span></h1><p class="sub">Piloto de 6 meses. Não é campanha para gerar cadastro. É uma estratégia para trazer pessoas com interesse real em visitar, já com um dossiê que prepara o atendimento.</p></section>
+<div class="k">Proposta · <b class="tipo-cliente">CLIENTE</b></div><h1>MAX <span>Visitas que Vendem</span></h1><p class="sub">Piloto de 6 meses. Não é campanha para gerar cadastro. É uma estratégia para trazer pessoas com interesse real em visitar, já com um dossiê que prepara o atendimento.</p></section>
 
 <section class="slide"><div class="k">O ponto de partida</div><h2>O imóvel certo já está na sua carteira. <span>O cliente já está no digital.</span></h2><p class="sub">A rede social é mídia de atenção: captura quem está distraído, desperta um interesse ainda não revelado e transforma esse olhar em visita verdadeira. Falta só os dois se encontrarem — na visita.</p></section>
 
@@ -81,5 +81,7 @@ function show(){s.forEach((e,n)=>e.classList.toggle('on',n===i));document.getEle
 function go(d){i=Math.max(0,Math.min(s.length-1,i+d));show()}
 addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')go(1);if(e.key==='ArrowLeft')go(-1)});
 let x=null;addEventListener('touchstart',e=>x=e.touches[0].clientX);addEventListener('touchend',e=>{if(x===null)return;let d=e.changedTouches[0].clientX-x;if(Math.abs(d)>50)go(d<0?1:-1);x=null});
+const tipo=(new URLSearchParams(location.search).get('tipo')||'CLIENTE').toUpperCase();
+document.querySelectorAll('.tipo-cliente').forEach(e=>e.textContent=tipo);
 show();
 </script></body></html>

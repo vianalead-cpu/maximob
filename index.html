@@ -24,6 +24,22 @@
   <div class="kicker">MAX Imob</div>
   <h1>MAX <span>Visitas que Vendem</span></h1>
   <p>Escolha o caminho: a apresentação completa da solução ou a página de prospecção para novos clientes do mercado imobiliário.</p>
+  <div id="tipo-cliente" style="margin-bottom:28px;background:#0c1c2e;border:1px solid #1d3550;border-radius:16px;padding:18px 22px">
+    <div style="letter-spacing:.25em;font-size:11px;color:#d9b45b;text-transform:uppercase;margin-bottom:12px">Você é</div>
+    <label style="margin:0 10px"><input type="radio" name="tipo" value="CORRETOR"> Corretor</label>
+    <label style="margin:0 10px"><input type="radio" name="tipo" value="IMOBILIÁRIA" checked> Imobiliária</label>
+    <label style="margin:0 10px"><input type="radio" name="tipo" value="CONSTRUTORA"> Construtora</label>
+    <label style="margin:0 10px"><input type="radio" name="tipo" value="OUTRO"> Outro</label>
+    <input id="tipo-outro" placeholder="Escreva aqui" style="display:none;margin-top:12px;background:#07111d;color:#eef4fb;border:1px solid #1d3550;border-radius:10px;padding:10px 14px;width:240px">
+  </div>
+  <script>
+  const outro=document.getElementById('tipo-outro');
+  function tipoAtual(){const r=document.querySelector('input[name=tipo]:checked');if(!r)return'CLIENTE';if(r.value==='OUTRO')return(outro.value.trim()||'CLIENTE').toUpperCase();return r.value}
+  function atualizar(){outro.style.display=document.querySelector('input[name=tipo]:checked').value==='OUTRO'?'block':'none';
+    document.querySelectorAll('a.card').forEach(a=>{const base=a.getAttribute('href').split('?')[0];a.setAttribute('href',base+'?tipo='+encodeURIComponent(tipoAtual()))})}
+  document.querySelectorAll('input[name=tipo]').forEach(r=>r.addEventListener('change',atualizar));
+  outro.addEventListener('input',atualizar);atualizar();
+  </script>
   <div class="paths">
     <a class="card" href="apresentacao/">
       <h2>Apresentação</h2>
