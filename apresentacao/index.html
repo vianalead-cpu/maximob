@@ -393,7 +393,7 @@
   <!-- 1 · CAPA -->
   <section class="slide cover active" aria-label="Capa">
     <video class="hero-video" src="assets/max-capa-hd.mp4" poster="assets/max-poster.jpg"
-           autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+           autoplay muted loop playsinline preload="auto" data-energy-sound aria-hidden="true"></video>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="slide-inner">
       <p class="hero-kicker rise">Apresentação</p>
@@ -405,7 +405,7 @@
 
   <!-- 2 · SEGUNDO ARGUMENTO (capa do pitch) -->
   <section class="slide statement" aria-label="Seu próximo cliente ainda não sabe que quer visitar">
-    <div class="slide-bg" aria-hidden="true"><img src="assets/max-poster.jpg" alt="" /><video src="assets/max-capa-hd.mp4" poster="assets/max-poster.jpg" muted loop playsinline preload="metadata" tabindex="-1"></video></div>
+    <div class="slide-bg" aria-hidden="true"><img src="assets/max-poster.jpg" alt="" /><video src="assets/max-capa-hd.mp4" poster="assets/max-poster.jpg" muted loop playsinline preload="auto" data-energy-sound tabindex="-1"></video></div>
     <div class="slide-inner">
       <h2 class="statement-title">Seu próximo cliente ainda <span class="accent">não sabe que quer visitar</span>.</h2>
       <p class="statement-sub">Ele está nas redes sociais, distraído — até ver o imóvel certo, na hora certa.</p>
@@ -595,9 +595,9 @@
   <span class="counter" id="counter">1 / 7</span>
 
   <div class="ctrl-right">
-    <button class="ctrl-btn sound-waiting" id="btnSound" type="button" aria-label="Ativar som da capa" aria-pressed="false">
+    <button class="ctrl-btn sound-waiting" id="btnSound" type="button" aria-label="Ativar som de energia das capas" aria-pressed="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path class="snd-waves" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="snd-slash" d="M16 9l6 6M22 9l-6 6"/></svg>
-      <span class="lbl" id="soundLabel">Som</span>
+      <span class="lbl" id="soundLabel">Som de energia</span>
     </button>
     <button class="ctrl-btn" id="btnFull" type="button" aria-label="Tela cheia">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -778,262 +778,114 @@
 })();
 </script>
 <script>
-/* Som da capa: energia se aproximando, fusão e expansão (síntese via Web Audio).
-   Só toca na primeira tela; o navegador exige um toque no botão Som para liberar o áudio. */
+/* Som de energia das capas: faixa embutida no próprio vídeo Full HD da capa
+   (assets/max-capa-hd.mp4, 1920x1080) — eletricidade constante em loop, suave,
+   sem estalos nem ruído alto. Toca só na capa da apresentação e na capa do
+   pitch (segunda tela); nas demais telas o vídeo fica mudo. O navegador exige
+   um toque no botão "Som de energia" para liberar o áudio. */
 (function(){
   var btn = document.getElementById('btnSound');
   var label = document.getElementById('soundLabel');
-  var cover = document.querySelector('.slide.cover');
-  if(!btn || !cover) return;
+  var soundSlides = [
+    document.querySelector('.slide.cover'),
+    document.querySelector('.slide.statement')
+  ].filter(function(s){ return !!s; });
+  if(!btn || !soundSlides.length) return;
 
-  var ctx = null, master = null, noiseBuffer = null;
-  var enabled = false;       /* usuário ligou o som */
-  var playing = false;       /* ciclo tocando agora (capa ativa) */
-  var cycleTimer = null, stopTimer = null;
-  var sources = [];          /* fontes do ciclo atual, para poder parar */
-  var humNodes = [];
-  var CYCLE_MS = 14000;
+  var TARGET_VOLUME = 0.55; /* fundo discreto: a faixa já é suave (-20,6 LUFS) */
+  var enabled = false;
+  var touched = false;
+  var wasSoundActive = false;
+  var fadeTimer = null;
 
-  function reg(src){
-    sources.push(src);
-    src.onended = function(){
-      var i = sources.indexOf(src);
-      if(i >= 0) sources.splice(i, 1);
-      try{ src.disconnect(); }catch(e){}
-    };
-    return src;
+  function soundVideo(slide){
+    return slide ? slide.querySelector('video[data-energy-sound]') : null;
   }
-  function gainAt(value){
-    var g = ctx.createGain();
-    g.gain.value = value;
-    return g;
-  }
-  function env(g, t, points){ /* points: [[tempo, valor], ...] com rampas exponenciais */
-    g.gain.setValueAtTime(Math.max(points[0][1], 0.0001), t + points[0][0]);
-    for(var i = 1; i < points.length; i++){
-      g.gain.exponentialRampToValueAtTime(Math.max(points[i][1], 0.0001), t + points[i][0]);
+  function activeSoundSlide(){
+    for(var i = 0; i < soundSlides.length; i++){
+      if(soundSlides[i].classList.contains('active')) return soundSlides[i];
     }
+    return null;
   }
-  function osc(type, freq){
-    var o = ctx.createOscillator();
-    o.type = type;
-    o.frequency.value = freq;
-    return reg(o);
-  }
-  function noise(){
-    var s = ctx.createBufferSource();
-    s.buffer = noiseBuffer;
-    s.loop = true;
-    return reg(s);
-  }
-
-  function ensureContext(){
-    if(ctx) return true;
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if(!AC) return false;
-    ctx = new AC();
-    var comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -18;
-    comp.ratio.value = 8;
-    comp.connect(ctx.destination);
-    master = gainAt(0);
-    master.connect(comp);
-    noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-    var data = noiseBuffer.getChannelData(0);
-    for(var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    return true;
-  }
-
-  function startHum(){
-    if(humNodes.length) return;
-    var g = gainAt(0.0001);
-    g.connect(master);
-    var t = ctx.currentTime;
-    g.gain.exponentialRampToValueAtTime(1, t + 1.5);
-    [[49, 0.013], [98, 0.006], [147, 0.003]].forEach(function(pair){
-      var o = ctx.createOscillator();
-      o.type = 'sine';
-      o.frequency.value = pair[0];
-      var og = gainAt(pair[1]);
-      o.connect(og); og.connect(g);
-      o.start();
-      humNodes.push(o);
-    });
-    humNodes.push(g);
-  }
-
-  function scheduleCycle(){
-    var t = ctx.currentTime + 0.06;
-    var F = 6.2; /* instante da fusão, em segundos a partir do início do ciclo */
-
-    /* --- aproximação: graves e harmônicos subindo, pulso acelerando --- */
-    var apFilter = ctx.createBiquadFilter();
-    apFilter.type = 'lowpass'; apFilter.Q.value = 6;
-    apFilter.frequency.setValueAtTime(220, t);
-    apFilter.frequency.exponentialRampToValueAtTime(2600, t + F);
-    var apGain = gainAt(0.0001);
-    env(apGain, t, [[0, 0.0001], [F - 0.15, 0.05], [F + 0.4, 0.0001]]);
-    apFilter.connect(apGain); apGain.connect(master);
-    [-7, 7].forEach(function(det){
-      var o = osc('sawtooth', 55);
-      o.detune.value = det;
-      o.frequency.exponentialRampToValueAtTime(110, t + F);
-      o.connect(apFilter);
-      o.start(t); o.stop(t + F + 0.5);
-    });
-    var lfo = osc('sine', 1.4);
-    lfo.frequency.exponentialRampToValueAtTime(8.5, t + F);
-    var lfoDepth = gainAt(0.0001);
-    env(lfoDepth, t, [[0, 0.0001], [F, 0.02], [F + 0.4, 0.0001]]);
-    lfo.connect(lfoDepth); lfoDepth.connect(apGain.gain);
-    lfo.start(t); lfo.stop(t + F + 0.5);
-
-    var sub = osc('sine', 34);
-    sub.frequency.exponentialRampToValueAtTime(68, t + F);
-    var subGain = gainAt(0.0001);
-    env(subGain, t, [[0, 0.0001], [F, 0.14], [F + 0.3, 0.0001]]);
-    sub.connect(subGain); subGain.connect(master);
-    sub.start(t); sub.stop(t + F + 0.4);
-
-    [[196, 1175, 0.02], [392, 2350, 0.007]].forEach(function(v){
-      var o = osc('sine', v[0]);
-      o.frequency.exponentialRampToValueAtTime(v[1], t + F);
-      var g = gainAt(0.0001);
-      env(g, t, [[0, 0.0001], [F - 0.2, v[2]], [F + 0.25, 0.0001]]);
-      o.connect(g); g.connect(master);
-      o.start(t); o.stop(t + F + 0.35);
-    });
-
-    var nFilter = ctx.createBiquadFilter();
-    nFilter.type = 'bandpass'; nFilter.Q.value = 1.1;
-    nFilter.frequency.setValueAtTime(280, t);
-    nFilter.frequency.exponentialRampToValueAtTime(3800, t + F);
-    var nGain = gainAt(0.0001);
-    env(nGain, t, [[0, 0.0001], [F, 0.055], [F + 0.25, 0.0001]]);
-    var nSrc = noise();
-    nSrc.connect(nFilter); nFilter.connect(nGain); nGain.connect(master);
-    nSrc.start(t); nSrc.stop(t + F + 0.35);
-
-    /* --- fusão: impacto grave, explosão filtrada e parciais metálicos --- */
-    var boom = osc('sine', 150);
-    boom.frequency.setValueAtTime(150, t + F);
-    boom.frequency.exponentialRampToValueAtTime(30, t + F + 2.2);
-    var boomGain = gainAt(0.0001);
-    env(boomGain, t, [[F, 0.0001], [F + 0.035, 0.38], [F + 2.6, 0.0001]]);
-    boom.connect(boomGain); boomGain.connect(master);
-    boom.start(t + F); boom.stop(t + F + 2.8);
-
-    var bFilter = ctx.createBiquadFilter();
-    bFilter.type = 'lowpass';
-    bFilter.frequency.setValueAtTime(4200, t + F);
-    bFilter.frequency.exponentialRampToValueAtTime(110, t + F + 2.6);
-    var bGain = gainAt(0.0001);
-    env(bGain, t, [[F, 0.0001], [F + 0.04, 0.2], [F + 3, 0.0001]]);
-    var bSrc = noise();
-    bSrc.connect(bFilter); bFilter.connect(bGain); bGain.connect(master);
-    bSrc.start(t + F); bSrc.stop(t + F + 3.1);
-
-    [[659.25, 0.035], [987.77, 0.025], [1318.5, 0.018], [1975.5, 0.01]].forEach(function(v){
-      var o = osc('sine', v[0]);
-      var g = gainAt(0.0001);
-      env(g, t, [[F, 0.0001], [F + 0.06, v[1]], [F + 5, 0.0001]]);
-      o.connect(g); g.connect(master);
-      o.start(t + F); o.stop(t + F + 5.1);
-    });
-
-    var sFilter = ctx.createBiquadFilter();
-    sFilter.type = 'highpass'; sFilter.frequency.value = 6000;
-    var sGain = gainAt(0.0001);
-    env(sGain, t, [[F, 0.0001], [F + 0.1, 0.025], [F + 2, 0.0001]]);
-    var sSrc = noise();
-    sSrc.connect(sFilter); sFilter.connect(sGain); sGain.connect(master);
-    sSrc.start(t + F); sSrc.stop(t + F + 2.1);
-
-    /* --- expansão: acorde que abre para os lados e assenta no zumbido --- */
-    var padFilter = ctx.createBiquadFilter();
-    padFilter.type = 'lowpass';
-    padFilter.frequency.setValueAtTime(500, t + F);
-    padFilter.frequency.exponentialRampToValueAtTime(1600, t + F + 1.8);
-    padFilter.frequency.exponentialRampToValueAtTime(700, t + 13);
-    padFilter.connect(master);
-    [[98, -0.75, 'triangle', 0.03], [146.83, -0.35, 'triangle', 0.026],
-     [196, 0.35, 'sawtooth', 0.014], [293.66, 0.75, 'sawtooth', 0.01]].forEach(function(v){
-      var o = osc(v[2], v[0]);
-      var g = gainAt(0.0001);
-      env(g, t, [[F, 0.0001], [F + 1.6, v[3]], [11.5, v[3] * 0.7], [13.6, 0.0001]]);
-      o.connect(g);
-      if(ctx.createStereoPanner){
-        var pan = ctx.createStereoPanner();
-        pan.pan.setValueAtTime(0, t + F);
-        pan.pan.linearRampToValueAtTime(v[1], t + F + 3.5);
-        g.connect(pan); pan.connect(padFilter);
-      } else {
-        g.connect(padFilter);
+  function fadeTo(video, target, done){
+    if(fadeTimer){ clearInterval(fadeTimer); fadeTimer = null; }
+    var start = video.volume;
+    var t0 = Date.now();
+    var duration = 700;
+    fadeTimer = setInterval(function(){
+      var p = Math.min((Date.now() - t0) / duration, 1);
+      video.volume = start + (target - start) * p;
+      if(p >= 1){
+        clearInterval(fadeTimer);
+        fadeTimer = null;
+        if(done) done();
       }
-      o.start(t + F); o.stop(t + 13.8);
+    }, 40);
+  }
+
+  function apply(instant){
+    var active = activeSoundSlide();
+    var current = enabled && active ? soundVideo(active) : null;
+    Array.prototype.slice.call(document.querySelectorAll('video')).forEach(function(v){
+      if(v !== current){
+        v.muted = true;
+        if(v.hasAttribute('data-energy-sound')) v.volume = 0;
+      }
     });
-  }
-
-  function stopAllSources(){
-    sources.slice().forEach(function(s){ try{ s.stop(); }catch(e){} });
-    sources = [];
-    humNodes.forEach(function(n){
-      if(n.stop) try{ n.stop(); }catch(e){}
-      try{ n.disconnect(); }catch(e){}
-    });
-    humNodes = [];
-  }
-
-  function startSound(){
-    if(!enabled || playing || !cover.classList.contains('active')) return;
-    if(!ensureContext()) return;
-    if(stopTimer){ clearTimeout(stopTimer); stopTimer = null; stopAllSources(); }
-    if(ctx.state === 'suspended') ctx.resume();
-    playing = true;
-    master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.25);
-    startHum();
-    scheduleCycle();
-    cycleTimer = setInterval(scheduleCycle, CYCLE_MS);
-  }
-
-  function stopSound(){
-    if(!playing) return;
-    playing = false;
-    if(cycleTimer){ clearInterval(cycleTimer); cycleTimer = null; }
-    if(ctx && master){
-      master.gain.cancelScheduledValues(ctx.currentTime);
-      master.gain.setTargetAtTime(0, ctx.currentTime, 0.18);
-      stopTimer = setTimeout(function(){ stopTimer = null; stopAllSources(); }, 800);
+    if(current){
+      current.muted = false;
+      if(instant){
+        if(fadeTimer){ clearInterval(fadeTimer); fadeTimer = null; }
+        current.volume = TARGET_VOLUME;
+      } else {
+        fadeTo(current, TARGET_VOLUME);
+      }
+      var p = current.play();
+      if(p && p.catch) p.catch(function(){});
     }
+    wasSoundActive = !!active;
   }
 
   function paintButton(){
     btn.classList.toggle('sound-on', enabled);
-    btn.classList.toggle('sound-off', !enabled && !!ctx);
-    btn.classList.toggle('sound-waiting', !enabled && !ctx);
+    btn.classList.toggle('sound-off', !enabled && touched);
+    btn.classList.toggle('sound-waiting', !enabled && !touched);
     btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-    btn.setAttribute('aria-label', enabled ? 'Desligar som da capa' : 'Ativar som da capa');
-    label.textContent = enabled ? 'Som ligado' : (ctx ? 'Som desligado' : 'Som');
+    btn.setAttribute('aria-label', enabled ? 'Desligar som de energia das capas' : 'Ativar som de energia das capas');
+    label.textContent = enabled ? 'Som ligado' : 'Som de energia';
   }
+
+  soundSlides.forEach(function(slide){
+    var v = soundVideo(slide);
+    if(v) v.volume = 0;
+  });
 
   btn.addEventListener('click', function(e){
     e.stopPropagation();
     enabled = !enabled;
+    touched = true;
     if(enabled){
-      if(ensureContext() && ctx.state === 'suspended') ctx.resume();
-      startSound();
+      apply(false);
     } else {
-      stopSound();
+      var active = activeSoundSlide();
+      var v = active ? soundVideo(active) : null;
+      if(v && !v.muted){
+        fadeTo(v, 0, function(){ v.muted = true; });
+      } else {
+        apply(true);
+      }
     }
     paintButton();
   });
 
-  /* entra/sai da capa: o som acompanha só a primeira tela */
-  new MutationObserver(function(){
-    if(cover.classList.contains('active')) startSound();
-    else stopSound();
-  }).observe(cover, {attributes:true, attributeFilter:['class']});
+  /* entra/sai das capas: o som acompanha só a capa da apresentação e a do pitch.
+     Passando de uma capa para a outra, o nível se mantém, sem corte. */
+  var observer = new MutationObserver(function(){
+    apply(wasSoundActive && !!activeSoundSlide());
+  });
+  soundSlides.forEach(function(slide){
+    observer.observe(slide, {attributes:true, attributeFilter:['class']});
+  });
 
   paintButton();
 })();
