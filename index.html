@@ -200,14 +200,8 @@ html:not(.motion-ok) .move .n::after{transform:scaleX(1)}
 .cta-list{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:11px;font-size:15px;font-weight:500}
 .cta-list li{display:flex;gap:10px}
 .cta-list li::before{content:"✓";color:var(--teal-bright);font-weight:800}
-.consultor{margin:0 0 28px}
-.consultor-media{overflow:hidden;border-radius:var(--radius);border:1px solid var(--line);background:#1a2735}
-.consultor-img{display:block;width:100%;aspect-ratio:4/4.4;object-fit:cover;object-position:center 18%}
-.consultor figcaption{margin-top:16px}
-.consultor figcaption .who{display:block;font-family:"Manrope",sans-serif;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
-.consultor figcaption b{display:block;font-family:"Manrope",sans-serif;font-size:23px;line-height:1.2}
-.consultor figcaption .role{display:block;color:var(--muted);font-size:15px;margin-top:3px}
-@media(max-width:980px){.consultor-img{aspect-ratio:4/3;object-position:center 22%}}
+.who-line{margin-top:24px;color:var(--muted);font-size:15px}
+.who-line b{color:var(--fg);font-family:"Manrope",sans-serif}
 form{display:grid;gap:16px;align-content:start;min-width:0}
 .qgroup{border:0;margin:0;padding:0;min-width:0}
 .qgroup legend{max-width:100%;white-space:normal;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;padding:0}
@@ -255,9 +249,11 @@ form{display:grid;gap:16px;align-content:start;min-width:0}
 
 /* footer */
 footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.foot{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end;justify-content:space-between}
+.foot{display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between}
 .foot .phrase{font-family:"Manrope",sans-serif;font-size:clamp(21px,3vw,28px);font-weight:800;max-width:30rem;line-height:1.28}
-.sign{text-align:right;font-size:14.5px;color:var(--muted)}
+.sign{display:flex;align-items:center;gap:14px;font-size:14.5px;color:var(--muted)}
+.sign-photo{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;background:#1a2735;
+  border:2px solid rgba(62,198,207,.5)}
 .sign b{display:block;font-family:"Manrope",sans-serif;color:var(--fg);font-size:16px}
 .sign .phone{margin-top:9px;display:inline-flex;align-items:center;gap:7px;background:rgba(37,211,102,.14);color:#4ce07f;
   font-weight:700;padding:8px 15px;border-radius:999px;font-size:14.5px;border:1px solid rgba(37,211,102,.4);
@@ -432,14 +428,6 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
       </div>
       <div class="cta-box" data-reveal="zoom">
         <div>
-          <figure class="consultor">
-            <div class="consultor-media"><img class="consultor-img" src="assets/leo-consultor.jpg" width="1063" height="1054" loading="lazy" decoding="async" alt="Leonardo Viana, consultor MAX, de camisa branca"></div>
-            <figcaption>
-              <span class="who">Você vai falar com</span>
-              <b>Leonardo Viana</b>
-              <span class="role">Consultor MAX · Visitas que Vendem</span>
-            </figcaption>
-          </figure>
           <h2>Veja o MAX trabalhando, ao vivo.</h2>
           <p class="sub">Uma conversa curta e direta: como funciona, o que ele entrega e se faz sentido para o seu perfil. Responda às perguntas rápidas ao lado para a demonstração já chegar direcionada à sua realidade.</p>
           <ul class="cta-list">
@@ -447,6 +435,7 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
             <li>Sem compromisso</li>
             <li>Próximo passo só se fizer sentido para você</li>
           </ul>
+          <p class="who-line">Você vai falar com <b>Leonardo Viana</b>, consultor MAX.</p>
         </div>
         <form id="cta-form" novalidate>
           <p class="form-intro">Antes, algumas perguntas rápidas.<span>Elas mostram onde o MAX pode ajudar primeiro — e já vão junto na sua mensagem.</span></p>
@@ -555,9 +544,12 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
   <div class="wrap foot">
     <p class="phrase" data-reveal="up">Imóvel bom não vende sozinho. <span class="teal">Visita qualificada, sim.</span></p>
     <div class="sign" data-reveal="up" style="--d:.15s">
-      <b>Max — por Leonardo Viana</b>
-      Consultoria MAX · Ajudo imobiliárias a gerarem visitas qualificadas com IA
-      <br><a class="phone" href="https://wa.me/5562981049078" target="_blank" rel="noopener" aria-label="Falar com Leonardo Viana no WhatsApp, 62 98104-9078"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>WhatsApp · 62 98104-9078</a>
+      <img class="sign-photo" src="assets/leo-avatar.jpg" width="56" height="56" decoding="async" alt="Foto de Leonardo Viana">
+      <div>
+        <b>Max — por Leonardo Viana</b>
+        Consultoria MAX · Ajudo imobiliárias a gerarem visitas qualificadas com IA
+        <br><a class="phone" href="https://wa.me/5562981049078" target="_blank" rel="noopener" aria-label="Falar com Leonardo Viana no WhatsApp, 62 98104-9078"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>WhatsApp · 62 98104-9078</a>
+      </div>
     </div>
   </div>
 </footer>
