@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAX - Proposta | Visitas que Vendem</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{background:#07111d;color:#eef4fb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;padding:7vh 7vw 12vh;flex-direction:column;justify-content:center}
+.slide.on{display:flex;animation:in .6s ease}@keyframes in{from{opacity:0;transform:translateY(18px)}to{opacity:1}}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45;z-index:-2}.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,17,29,.94),rgba(7,17,29,.55));z-index:-1}
+.k{letter-spacing:.35em;font-size:12px;color:#d9b45b;text-transform:uppercase;margin-bottom:16px}
+h1{font-size:clamp(38px,7vw,76px);line-height:1.02;max-width:900px}h2{font-size:clamp(30px,5vw,54px);line-height:1.08;max-width:900px;margin-bottom:20px}
+h1 span,h2 span{color:#2dd4bf}.sub{font-size:clamp(17px,2.4vw,24px);color:#c7d6e6;line-height:1.55;max-width:760px;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:26px;max-width:1100px}
+.card{background:rgba(12,28,46,.88);border:1px solid #1d3550;border-radius:18px;padding:22px}.card b{color:#d9b45b;display:block;margin-bottom:8px;font-size:18px}.card p{color:#c7d6e6;line-height:1.5}
+.card.hot{border-color:#d9b45b;background:rgba(52,40,14,.75)}
+table{border-collapse:collapse;margin-top:22px;background:rgba(12,28,46,.92);border-radius:14px;overflow:hidden;max-width:980px;width:100%}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid #1d3550}th{color:#d9b45b}td:last-child,th:last-child{text-align:right}.pos{color:#2dd4bf;font-weight:700}
+.cta{display:inline-block;margin-top:28px;background:#d9b45b;color:#07111d;font-weight:800;letter-spacing:.18em;padding:16px 28px;border-radius:999px}
+.nav{position:fixed;bottom:24px;left:0;right:0;display:flex;justify-content:center;gap:12px;z-index:5}
+button{background:#0c1c2e;color:#eef4fb;border:1px solid #1d3550;border-radius:999px;padding:12px 22px;font-size:15px;cursor:pointer}button:hover{border-color:#d9b45b}
+#count{position:fixed;top:20px;right:26px;color:#8fa6bc;z-index:5}#bar{position:fixed;top:0;left:0;height:4px;background:#d9b45b;z-index:6;transition:width .4s}
+.check{font-size:20px;line-height:2;color:#e6eef7}.check span{color:#d9b45b}
+@media(max-width:700px){.slide{padding:6vh 6vw 14vh;justify-content:flex-start;overflow-y:auto}th,td{padding:10px;font-size:14px}}
+</style></head><body><div id="bar"></div><div id="count"></div>
+<section class="slide"><video class="bg" autoplay muted loop playsinline poster="../apresentacao/assets/max-poster.jpg"><source src="../apresentacao/assets/max-capa-hd.mp4"></video><div class="shade"></div>
+<div class="k">Proposta · Cliente potencial</div><h1>MAX <span>Visitas que Vendem</span></h1><p class="sub">Piloto de 6 meses. Não é campanha para gerar cadastro. É uma estratégia para trazer pessoas com interesse real em visitar, já com um dossiê que prepara o atendimento.</p></section>
+
+<section class="slide"><div class="k">O ponto de partida</div><h2>O imóvel certo já está na sua carteira. <span>O cliente já está no digital.</span></h2><p class="sub">A rede social é mídia de atenção: captura quem está distraído, desperta um interesse ainda não revelado e transforma esse olhar em visita verdadeira. Falta só os dois se encontrarem — na visita.</p></section>
+
+<section class="slide"><div class="k">Como funciona</div><h2>Do primeiro olhar à <span>visita agendada</span></h2><div class="grid">
+<div class="card"><b>1 · Mix de 7 imóveis</b><p>Mesma região, mesma faixa de valor. Um deles é o imóvel isca.</p></div>
+<div class="card"><b>2 · Anúncio em vídeo</b><p>O imóvel isca aparece para quem ainda não sabe que quer visitar.</p></div>
+<div class="card"><b>3 · Página de vendas</b><p>Informação completa, no seu domínio, preparando a decisão.</p></div>
+<div class="card"><b>4 · Agendamento qualificado</b><p>O próprio cliente conta o que procura e pede o dia da visita. Não é cadastro frio.</p></div>
+<div class="card hot"><b>5 · Dossiê da IA MAX</b><p>O mais importante: análise do perfil e roteiro de visitas. O corretor chega preparado.</p></div>
+<div class="card"><b>6 · Visita e retorno</b><p>Cliente decidido, corretor preparado. O retorno alimenta o segundo encontro.</p></div></div></section>
+
+<section class="slide"><img class="bg" src="../apresentacao/assets/max-comemoracao-equipe-v2.webp"><div class="shade"></div><div class="k">O piloto</div><h2>6 meses para provar. <span>Avaliação no 3º mês.</span></h2><div class="grid">
+<div class="card"><b>3 primeiros meses</b><p>Clientes somente com o gerente de vendas responsável, que confirma, atende e registra o retorno.</p></div>
+<div class="card"><b>Avaliação geral</b><p>Ao final do 3º mês, dados e experiência definem a continuidade — com possibilidade de encerrar sem pagamento futuro.</p></div>
+<div class="card"><b>Indicador principal</b><p>Geração de visitas qualificadas: clientes com potencial real de compra no curto prazo.</p></div></div></section>
+
+<section class="slide"><div class="k">Investimento por faixa</div><h2>Todos os imóveis do mix <span>na mesma faixa</span></h2>
+<table><tr><th>Faixa</th><th>Com participação de 7%</th><th>Fixa, sem participação</th><th>Mídia estimada</th></tr>
+<tr><td><b>1</b> · R$ 500 mil a &lt; R$ 1,5 mi</td><td>R$ 1.490/mês · teto R$ 4.000</td><td>R$ 2.490/mês</td><td>R$ 1.000/mês</td></tr>
+<tr><td><b>2</b> · R$ 1,5 mi a &lt; R$ 2,5 mi</td><td>R$ 1.990/mês · teto R$ 6.000</td><td>R$ 4.390/mês</td><td>R$ 1.500/mês</td></tr>
+<tr><td><b>3</b> · R$ 2,5 mi a R$ 4 mi</td><td>R$ 2.490/mês · teto R$ 8.000</td><td>R$ 7.890/mês</td><td>R$ 2.000/mês</td></tr></table>
+<p class="sub">Ferramentas de IA, cerca de R$ 200/mês, já incluídas no total mensal. Sem cobrança separada.</p></section>
+
+<section class="slide"><div class="k">Duas formas de começar</div><h2>Menor custo inicial <span>ou previsibilidade total</span></h2><div class="grid">
+<div class="card hot"><b>Com participação de 7% · recomendado para começar</b><p>Mensalidade menor + 7% sobre a comissão bruta, com teto por venda. A participação sai primeiro da comissão; o líquido é dividido 50% imobiliária, 40% corretor, 10% captador. Garantida por até 6 meses após o término, para cliente captado pelo projeto.</p></div>
+<div class="card"><b>Fixa, sem participação</b><p>Mensalidade maior e nada sobre a venda. Para quem prefere custo fechado desde o primeiro dia.</p></div></div></section>
+
+<section class="slide"><div class="k">Exemplo · Faixa 1</div><h2>Uma única venda de R$ 880 mil <span>em seis meses</span></h2>
+<table><tr><th>Item</th><th>Fixa</th><th>Com participação de 7%</th></tr>
+<tr><td>Comissão bruta (5%)</td><td>R$ 44.000</td><td>R$ 44.000</td></tr>
+<tr><td>Parte da imobiliária</td><td>R$ 22.000</td><td>R$ 20.460</td></tr>
+<tr><td>Serviço MAX + mídia (6 meses)</td><td>R$ 20.940</td><td>R$ 14.940</td></tr>
+<tr><td><b>Resultado da imobiliária</b></td><td class="pos">R$ 1.060 positivos</td><td class="pos">R$ 5.520 positivos</td></tr></table>
+<p class="sub">Uma venda paga o projeto inteiro — e ainda sobra. Nas Faixas 2 e 3, o resultado positivo é ainda maior.</p></section>
+
+<section class="slide"><div class="k">E se não vender?</div><h2>O projeto deixa <span>patrimônio digital</span></h2><div class="grid">
+<div class="card"><b>Histórico completo</b><p>Respostas qualificadas, visitas agendadas, confirmadas e realizadas, segundos encontros e propostas.</p></div>
+<div class="card"><b>Públicos formados</b><p>Pixel inteligente nas plataformas, pronto para remarketing e campanhas cada vez mais qualificadas.</p></div>
+<div class="card"><b>Aprendizado real</b><p>Indicadores e feedback do gerente para otimizar oferta, atendimento e próximos passos.</p></div></div>
+<p class="sub">A conversão em venda é da equipe de vendas. O MAX entrega a visita qualificada e o corretor preparado.</p></section>
+
+<section class="slide"><div class="k">Para começar</div><h2>Quatro passos, <span>sem burocracia</span></h2><div class="grid">
+<div class="card"><b>1</b><p>Escolher faixa e opção. Primeiro mês antecipado.</p></div>
+<div class="card"><b>2</b><p>Gerente define os 7 imóveis do mix.</p></div>
+<div class="card"><b>3</b><p>Produção de fotos e vídeos do imóvel isca.</p></div>
+<div class="card"><b>4</b><p>Aprovar página e campanha. Veiculação no ar.</p></div></div></section>
+
+<section class="slide"><video class="bg" autoplay muted loop playsinline poster="../apresentacao/assets/max-poster.jpg"><source src="../apresentacao/assets/max-capa-hd.mp4"></video><div class="shade"></div>
+<div class="k">Decisão</div><h2>Qual faixa e qual opção fazem mais sentido <span>para começarmos?</span></h2>
+<p class="check"><span>☐</span> Faixa 1 &nbsp; <span>☐</span> Faixa 2 &nbsp; <span>☐</span> Faixa 3<br><span>☐</span> Com participação de 7% &nbsp; <span>☐</span> Fixa, sem participação</p>
+<div><span class="cta">VAMOS FECHAR O PILOTO</span></div><p class="sub">MAX — por Leonardo Viana</p></section>
+
+<div class="nav"><button onclick="go(-1)">← Voltar</button><button onclick="go(1)">Próximo →</button></div>
+<script>
+let i=0;const s=[...document.querySelectorAll('.slide')];
+function show(){s.forEach((e,n)=>e.classList.toggle('on',n===i));document.getElementById('count').textContent=(i+1)+' / '+s.length;document.getElementById('bar').style.width=((i+1)/s.length*100)+'%'}
+function go(d){i=Math.max(0,Math.min(s.length-1,i+d));show()}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')go(1);if(e.key==='ArrowLeft')go(-1)});
+let x=null;addEventListener('touchstart',e=>x=e.touches[0].clientX);addEventListener('touchend',e=>{if(x===null)return;let d=e.changedTouches[0].clientX-x;if(Math.abs(d)>50)go(d<0?1:-1);x=null});
+show();
+</script></body></html>
