@@ -105,14 +105,14 @@ button{background:#0c1c2e;color:#eef4fb;border:1px solid #1d3550;border-radius:9
 <label class="card"><input type="radio" name="faixa" value="Faixa 1 — R$ 500 mil a menos de R$ 1,5 milhão"> <b>Faixa 1</b><p>R$ 500 mil a menos de R$ 1,5 milhão</p></label>
 <label class="card"><input type="radio" name="faixa" value="Faixa 2 — R$ 1,5 milhão a menos de R$ 2,5 milhões"> <b>Faixa 2</b><p>R$ 1,5 milhão a menos de R$ 2,5 milhões</p></label>
 <label class="card"><input type="radio" name="faixa" value="Faixa 3 — R$ 2,5 milhões a R$ 4 milhões"> <b>Faixa 3</b><p>R$ 2,5 milhões a R$ 4 milhões</p></label>
-<label class="card hot"><input type="radio" name="opcao" value="Com participação de 7%"> <b>Com participação de 7%</b><p>Mensalidade menor + participação com teto</p></label>
-<label class="card hot"><input type="radio" name="opcao" value="Fixa, sem participação"> <b>Fixa</b><p>Sem participação</p></label></div>
+<label class="card hot"><input type="radio" name="opcao" value="Mensalidade + participação de 7% sobre a comissão bruta, com teto por venda"> <b>Com participação de 7%</b><p>Mensalidade menor + participação com teto</p></label>
+<label class="card hot"><input type="radio" name="opcao" value="Mensalidade fixa, sem participação"> <b>Fixa</b><p>Sem participação</p></label></div>
 <div id="empresa-box" style="display:none;margin-top:22px"><input id="empresa" placeholder="Nome da empresa" style="background:#07111d;color:#eef4fb;border:1px solid #d9b45b;border-radius:12px;padding:14px 18px;width:min(480px,90%);font-size:17px"></div>
 <div><button class="cta" style="border:0;cursor:pointer" onclick="fechar()">VAMOS FECHAR O PILOTO</button></div><p class="sub">MAX — por Leonardo Viana</p></section>
 
 <section class="slide" id="sucesso" style="align-items:flex-start"><img class="bg" src="../apresentacao/assets/max-comemoracao-equipe-v2.webp" style="opacity:1"><video class="bg" autoplay muted loop playsinline style="opacity:.35;mix-blend-mode:screen"><source src="../apresentacao/assets/max-capa-hd.mp4"></video><div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,17,29,.82),rgba(7,17,29,.15) 55%,transparent);z-index:-1"></div><div style="max-width:520px">
 <div class="k">Piloto fechado</div><h2 id="sucesso-empresa"></h2><p class="sub" id="sucesso-dados"></p>
-<p style="font-size:clamp(28px,4.5vw,46px);font-weight:800;color:#d9b45b;line-height:1.15;margin-top:22px">Sucesso para toda a equipe!</p></div></section>
+<p style="font-size:clamp(28px,4.5vw,46px);font-weight:800;color:#d9b45b;line-height:1.15;margin-top:22px;white-space:nowrap">Sucesso para toda a equipe!</p></div></section>
 <div class="nav"><button onclick="go(-1)">← Voltar</button><button id="next" onclick="go(1)">Próximo →</button></div>
 <script>
 let i=0;const s=[...document.querySelectorAll('.slide')];
