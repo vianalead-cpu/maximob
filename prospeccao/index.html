@@ -46,9 +46,9 @@ button,input{font:inherit}
 .progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;z-index:2;
   background:linear-gradient(90deg,var(--teal),var(--teal-bright),var(--gold));border-radius:0 2px 2px 0}
 .brand{display:flex;align-items:center;gap:11px;font-family:"Manrope",sans-serif;font-weight:800;letter-spacing:.04em;text-decoration:none;padding:8px 0}
-.brand .orb{width:34px;height:34px;border-radius:50%;flex:none;
-  background:radial-gradient(circle at 38% 38%,#bff3f6 0,#3ec6cf 32%,#136b78 68%,#0a2e3d 100%);
+.brand .orb{width:38px;height:38px;border-radius:50%;flex:none;overflow:hidden;display:block;
   box-shadow:0 0 0 1px rgba(62,198,207,.5),0 0 18px rgba(40,168,176,.55)}
+.brand .orb img{width:100%;height:100%;display:block;object-fit:cover}
 .motion-ok .brand .orb{animation:orbPulse 3.6s ease-in-out infinite}
 @keyframes orbPulse{0%,100%{box-shadow:0 0 0 1px rgba(62,198,207,.5),0 0 14px rgba(40,168,176,.4)}
   50%{box-shadow:0 0 0 1px rgba(62,198,207,.75),0 0 26px rgba(40,168,176,.75)}}
@@ -310,7 +310,7 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
 
 <header class="nav" id="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="#top"><span class="orb" aria-hidden="true"></span><span>MAX<small>Visitas que Vendem</small></span></a>
+    <a class="brand" href="#top"><span class="orb" aria-hidden="true"><img src="assets/max-orb.jpg" width="76" height="76" alt=""></span><span>MAX<small>Visitas que Vendem</small></span></a>
     <nav class="nav-links" aria-label="Seções da página">
       <a href="#solucao" data-spy="solucao">Como funciona</a>
       <a href="#visita" data-spy="visita">A visita</a>
@@ -326,7 +326,7 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
   <!-- CAPA -->
   <div class="hero" id="inicio">
     <figure class="hero-figure">
-      <video class="hero-img" id="hero-video" data-parallax="0.16" src="assets/max-capa.mp4" poster="assets/max-abstrato.jpg" width="1600" height="904" muted loop playsinline preload="metadata" aria-label="Presença digital do MAX em movimento: esfera luminosa azul-esverdeada com fluxos de energia e ícones dourados sobre fundo escuro"></video>
+      <video class="hero-img" id="hero-video" data-parallax="0.16" src="assets/max-capa-hd.mp4" poster="assets/max-abstrato.jpg" width="1920" height="1080" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-label="Presença digital do MAX em movimento: esfera luminosa azul-esverdeada com fluxos de energia e ícones dourados sobre fundo escuro"></video>
     </figure>
     <div class="wrap hero-in">
       <p class="kicker">Consultoria MAX · Visitas que Vendem</p>
@@ -413,7 +413,7 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
 
   <!-- CURIOSIDADE + CTA -->
   <section class="curiosity" id="agendar">
-    <figure class="curiosity-media" data-reveal="zoom"><video class="curiosity-img" id="curiosity-video" data-parallax="0.12" src="assets/max-capa-hd.mp4" poster="assets/max-abstrato.jpg" width="1920" height="1080" muted loop playsinline preload="metadata" tabindex="-1" aria-hidden="true"></video></figure>
+    <figure class="curiosity-media" data-reveal="zoom"><video class="curiosity-img" id="curiosity-video" data-parallax="0.12" src="assets/max-capa-hd.mp4" poster="assets/max-abstrato.jpg" width="1920" height="1080" muted loop playsinline webkit-playsinline preload="auto" tabindex="-1" aria-hidden="true"></video></figure>
     <div class="wrap">
       <div class="cta-box" data-reveal="zoom">
         <div>
@@ -592,42 +592,57 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
     window.scrollTo({top:0, behavior: motionOK ? "smooth" : "auto"});
   });
 
-  /* Vídeos do MAX (capa e faixa acima do formulário, este em alta
-     resolução): tocam em loop quando entram na tela e pausam fora dela;
-     sem movimento ou com economia de dados, fica a imagem (poster).
-     O carregamento só começa ao se aproximar da tela, para o arquivo
-     em alta resolução não competir com a capa. */
+  /* Vídeo do MAX em alta resolução (Full HD), o mesmo arquivo na capa
+     e na faixa acima do formulário: a capa já nasce com autoplay e
+     preload="auto" no HTML, sem depender deste script; aqui a gente
+     reforça a reprodução, pausa fora da tela e retoma ao voltar.
+     Sem movimento ou com economia de dados, fica a imagem (poster). */
   var saveData = navigator.connection && navigator.connection.saveData;
   var maxVideos = [document.getElementById("hero-video"), document.getElementById("curiosity-video")];
-  if(motionOK && !saveData){
-    maxVideos.forEach(function(video){
-      if(!video) return;
-      video.muted = true;
-      var tryPlay = function(){
-        var p = video.play();
-        if(p && p.catch) p.catch(function(){});
-      };
-      if("IntersectionObserver" in window){
-        new IntersectionObserver(function(entries, observer){
-          entries.forEach(function(entry){
-            if(entry.isIntersecting){
-              video.preload = "auto";
-              observer.disconnect();
-            }
-          });
-        }, {rootMargin:"400px 0px"}).observe(video);
-        new IntersectionObserver(function(entries){
-          entries.forEach(function(entry){
-            if(entry.isIntersecting) tryPlay();
-            else video.pause();
-          });
-        }, {threshold:0.05}).observe(video);
-      } else {
-        video.preload = "auto";
-        tryPlay();
-      }
-    });
-  }
+  maxVideos.forEach(function(video){
+    if(!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    if(!motionOK || saveData){
+      video.removeAttribute("autoplay");
+      video.preload = "metadata";
+      video.pause();
+      return;
+    }
+    var visible = false;
+    var tryPlay = function(){
+      if(!visible) return;
+      var p = video.play();
+      if(p && p.catch) p.catch(function(){});
+    };
+    /* Se o carregamento falhar uma vez, tenta de novo do zero */
+    video.addEventListener("error", function(){
+      if(video.dataset.retried) return;
+      video.dataset.retried = "1";
+      setTimeout(function(){ video.load(); tryPlay(); }, 800);
+    }, true);
+    video.addEventListener("canplay", tryPlay);
+    if("IntersectionObserver" in window){
+      new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          visible = entry.isIntersecting;
+          if(visible){
+            if(video.readyState === 0) video.load();
+            tryPlay();
+          } else {
+            video.pause();
+          }
+        });
+      }, {rootMargin:"600px 0px", threshold:0}).observe(video);
+    } else {
+      visible = true;
+      tryPlay();
+    }
+    /* Se o navegador barrar o autoplay, o primeiro toque destrava */
+    var unlock = function(){ tryPlay(); };
+    document.addEventListener("pointerdown", unlock, {passive:true});
+    document.addEventListener("keydown", unlock);
+  });
 
   /* Revela os blocos conforme entram na tela */
   var revealEls = document.querySelectorAll("[data-reveal]");
