@@ -189,6 +189,14 @@ html:not(.motion-ok) .move .n::after{transform:scaleX(1)}
 .cta-list{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:11px;font-size:15px;font-weight:500}
 .cta-list li{display:flex;gap:10px}
 .cta-list li::before{content:"✓";color:var(--teal-bright);font-weight:800}
+.consultor{margin:0 0 28px}
+.consultor-media{overflow:hidden;border-radius:var(--radius);border:1px solid var(--line);background:#1a2735}
+.consultor-img{display:block;width:100%;aspect-ratio:4/4.4;object-fit:cover;object-position:center 18%}
+.consultor figcaption{margin-top:16px}
+.consultor figcaption .who{display:block;font-family:"Manrope",sans-serif;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.consultor figcaption b{display:block;font-family:"Manrope",sans-serif;font-size:23px;line-height:1.2}
+.consultor figcaption .role{display:block;color:var(--muted);font-size:15px;margin-top:3px}
+@media(max-width:860px){.consultor-img{aspect-ratio:4/3;object-position:center 22%}}
 form{display:grid;gap:16px;align-content:start}
 .qgroup{border:0;margin:0;padding:0}
 .qgroup legend{font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;padding:0}
@@ -201,6 +209,12 @@ form{display:grid;gap:16px;align-content:start}
 .chip:hover span{border-color:var(--teal);color:var(--fg)}
 .chip input:checked+span{background:rgba(40,168,176,.2);border-color:var(--teal-bright);color:var(--fg);transform:scale(1.04)}
 .chip input:focus-visible+span{outline:2px solid var(--teal);outline-offset:2px}
+.qgroup.pain legend{color:var(--gold)}
+.qgroup.pain .chip:hover span{border-color:var(--gold)}
+.qgroup.pain .chip input:checked+span{background:rgba(240,180,90,.16);border-color:var(--gold)}
+.qgroup.pain .chip input:focus-visible+span{outline-color:var(--gold)}
+.form-intro{font-family:"Manrope",sans-serif;font-weight:700;font-size:17px;line-height:1.4}
+.form-intro span{display:block;font-family:"Inter",sans-serif;font-weight:400;font-size:14.5px;color:var(--muted);margin-top:4px}
 .faixas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .faixa{cursor:pointer}
 .faixa input{position:absolute;opacity:0;width:1px;height:1px}
@@ -402,8 +416,16 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
       </div>
       <div class="cta-box" data-reveal="zoom">
         <div>
+          <figure class="consultor">
+            <div class="consultor-media"><img class="consultor-img" src="assets/leo-consultor.jpg" width="1063" height="1054" loading="lazy" decoding="async" alt="Leonardo Viana, consultor MAX, de camisa branca"></div>
+            <figcaption>
+              <span class="who">Você vai falar com</span>
+              <b>Leonardo Viana</b>
+              <span class="role">Consultor MAX · Visitas que Vendem</span>
+            </figcaption>
+          </figure>
           <h2>Veja o MAX trabalhando, ao vivo.</h2>
-          <p class="sub">Uma conversa curta e direta: como funciona, o que ele entrega e se faz sentido para o seu perfil. Responda à enquete rápida ao lado para a demonstração já chegar direcionada ao seu mercado.</p>
+          <p class="sub">Uma conversa curta e direta: como funciona, o que ele entrega e se faz sentido para o seu perfil. Responda às perguntas rápidas ao lado para a demonstração já chegar direcionada à sua realidade.</p>
           <ul class="cta-list">
             <li>Demonstração ao vivo, com imóveis do seu perfil como referência</li>
             <li>Sem compromisso</li>
@@ -411,6 +433,27 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
           </ul>
         </div>
         <form id="cta-form" novalidate>
+          <p class="form-intro">Antes, duas perguntas rápidas.<span>Elas mostram onde o MAX pode ajudar primeiro — e já vão junto na sua mensagem.</span></p>
+          <fieldset class="qgroup pain">
+            <legend>Quantas visitas qualificadas sua equipe faz por semana?</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="visitas" value="Quase nenhuma"><span>Quase nenhuma</span></label>
+              <label class="chip"><input type="radio" name="visitas" value="1 a 3 por semana"><span>1 a 3</span></label>
+              <label class="chip"><input type="radio" name="visitas" value="4 a 8 por semana"><span>4 a 8</span></label>
+              <label class="chip"><input type="radio" name="visitas" value="Mais de 8 por semana"><span>Mais de 8</span></label>
+              <label class="chip"><input type="radio" name="visitas" value="Não acompanho esse número"><span>Não acompanho esse número</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="qgroup pain">
+            <legend>Hoje, o que mais trava as suas vendas?</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="dor" value="Poucos interessados chegando"><span>Poucos interessados chegando</span></label>
+              <label class="chip"><input type="radio" name="dor" value="Muito curioso, pouca visita"><span>Muito curioso, pouca visita</span></label>
+              <label class="chip"><input type="radio" name="dor" value="Visitas sem perfil para o imóvel"><span>Visitas sem perfil para o imóvel</span></label>
+              <label class="chip"><input type="radio" name="dor" value="Corretor chegando sem preparo à visita"><span>Corretor sem preparo na visita</span></label>
+              <label class="chip"><input type="radio" name="dor" value="Mídia cara, com pouco retorno"><span>Mídia cara, pouco retorno</span></label>
+            </div>
+          </fieldset>
           <fieldset class="qgroup">
             <legend>Qual é o seu perfil?</legend>
             <div class="chips">
@@ -579,6 +622,8 @@ function montarMensagem(){
   var empresa = document.getElementById("f-empresa").value.trim();
   var cidade = document.getElementById("f-cidade").value.trim();
   var quando = document.getElementById("f-quando").value.trim();
+  var visitasEl = form.querySelector('input[name="visitas"]:checked');
+  var dorEl = form.querySelector('input[name="dor"]:checked');
   var perfilEl = form.querySelector('input[name="perfil"]:checked');
   var faixaEl = form.querySelector('input[name="faixa"]:checked');
   var nichos = [];
@@ -587,6 +632,8 @@ function montarMensagem(){
   var linhas = ["Olá, Leonardo! Vi o material do MAX - Visitas que Vendem e quero agendar uma demonstração."];
   if(nome) linhas.push("Meu nome é " + nome + (empresa ? ", da " + empresa : "") + (cidade ? " (" + cidade + ")" : "") + ".");
   else if(empresa) linhas.push("Sou da " + empresa + (cidade ? " (" + cidade + ")" : "") + ".");
+  if(visitasEl) linhas.push("Visitas qualificadas por semana hoje: " + visitasEl.value + ".");
+  if(dorEl) linhas.push("O que mais trava minhas vendas: " + dorEl.value + ".");
   if(perfilEl) linhas.push("Meu perfil: " + perfilEl.value + ".");
   if(nichos.length) linhas.push("Nicho em que atuo: " + nichos.join(", ") + ".");
   if(faixaEl) linhas.push("Faixa de valor dos imóveis com que mais trabalho: " + faixaEl.value + ".");
