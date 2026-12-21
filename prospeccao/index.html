@@ -111,6 +111,21 @@ button,input{font:inherit}
 .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 .hero .btn-ghost{background:rgba(8,19,32,.55);backdrop-filter:blur(6px)}
 .hero .scroll-cue{color:#c9d8e6}
+/* som de energia da primeira dobra — some conforme a rolagem */
+.sound-toggle{position:absolute;top:18px;right:max(20px,calc((100% - 1120px)/2 + 20px));z-index:4;
+  display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:10px 16px;border-radius:999px;cursor:pointer;
+  font-family:"Manrope",sans-serif;font-weight:700;font-size:13.5px;color:var(--fg);
+  background:rgba(8,19,32,.58);border:1px solid rgba(127,231,239,.45);backdrop-filter:blur(8px);
+  transition:background .25s ease,border-color .25s ease,transform .25s ease}
+.sound-toggle:hover{background:rgba(40,168,176,.32);border-color:var(--teal-bright);transform:translateY(-1px)}
+.sound-toggle:focus-visible{outline:2px solid var(--teal-bright);outline-offset:3px}
+.sound-toggle svg{flex:none}
+.sound-toggle .wave{opacity:.25;transition:opacity .3s ease}
+.sound-toggle.is-on .wave{opacity:1}
+.sound-toggle .sound-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+.sound-toggle.is-on .sound-dot{background:var(--teal-bright)}
+.motion-ok .sound-toggle.is-on .sound-dot{animation:soundPulse 1.8s ease-in-out infinite}
+@keyframes soundPulse{0%,100%{box-shadow:0 0 0 0 rgba(62,198,207,.55)}50%{box-shadow:0 0 0 7px rgba(62,198,207,0)}}
 @media(min-width:900px){
   .hero-in{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);column-gap:56px;align-items:end}
   .hero .kicker{grid-column:1/-1}
@@ -339,6 +354,11 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
     <figure class="hero-figure">
       <video class="hero-img" id="hero-video" data-parallax="0.16" src="assets/max-capa-hd.mp4" poster="assets/max-abstrato.jpg" width="1920" height="1080" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-label="Presença digital do MAX em movimento: esfera luminosa azul-esverdeada com fluxos de energia e ícones dourados sobre fundo escuro"></video>
     </figure>
+    <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="Ativar som de energia do MAX">
+      <span class="sound-dot" aria-hidden="true"></span>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="wave" d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+      <span class="sound-label">Ativar som</span>
+    </button>
     <div class="wrap hero-in">
       <p class="kicker">Consultoria MAX · Visitas que Vendem</p>
       <h1>Seu próximo cliente ainda não sabe que quer visitar.</h1>
@@ -848,6 +868,283 @@ copyBtn.addEventListener("click", function(){
     document.body.removeChild(ta);
   }
 });
+</script>
+<script>
+/* ===== Som de energia do MAX na primeira dobra =====
+   O mesmo som da capa da apresentação: duas energias se aproximam,
+   se fundem num pulso e se expandem, virando um zumbido ambiente
+   enquanto a pessoa está na primeira dobra. Conforme ela rola a
+   página, o volume desvanece junto e o som para de vez ao sair da
+   capa; ao voltar ao topo, ele retoma. Navegadores só liberam áudio
+   depois de um toque/clique, então o som nasce no primeiro toque na
+   página (ou no botão "Ativar som") e pode ser desligado no botão. */
+(function(){
+  var hero = document.getElementById("inicio");
+  var btn = document.getElementById("sound-toggle");
+  if(!hero || !btn) return;
+  var label = btn.querySelector(".sound-label");
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var ctx = null, master = null;
+  var enabled = false;       /* som ligado pela pessoa */
+  var mutedByUser = false;   /* desligou no botão: não religa sozinho */
+  var baseVolume = 0.85;
+  var suspendTimer = null;
+  var scrollTicking = false;
+
+  /* 1 no topo da capa, 0 quando a rolagem já passou dela */
+  function scrollFactor(){
+    var h = hero.offsetHeight || window.innerHeight;
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var p = Math.min(1, Math.max(0, y / (h * 0.72)));
+    return Math.pow(1 - p, 1.4);
+  }
+
+  function updateButton(){
+    btn.classList.toggle("is-on", enabled);
+    btn.setAttribute("aria-pressed", enabled ? "true" : "false");
+    btn.setAttribute("aria-label", enabled ? "Desativar som de energia do MAX" : "Ativar som de energia do MAX");
+    if(label) label.textContent = enabled ? "Som ligado" : "Ativar som";
+  }
+
+  function applyVolume(){
+    if(!ctx || !master) return;
+    var target = enabled ? baseVolume * scrollFactor() : 0;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(target, ctx.currentTime, 0.09);
+  }
+
+  function noiseBuffer(seconds){
+    var len = Math.floor(ctx.sampleRate * seconds);
+    var buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buffer.getChannelData(0);
+    for(var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return buffer;
+  }
+
+  function build(){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return false;
+    ctx = new AC();
+
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.ratio.value = 6;
+    comp.connect(ctx.destination);
+    master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(comp);
+
+    /* reverberação simples, para a energia soar espaçosa */
+    var verb = ctx.createConvolver();
+    var impulseLen = Math.floor(ctx.sampleRate * 2.8);
+    var impulse = ctx.createBuffer(2, impulseLen, ctx.sampleRate);
+    for(var ch = 0; ch < 2; ch++){
+      var d = impulse.getChannelData(ch);
+      for(var i = 0; i < impulseLen; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / impulseLen, 2.6);
+    }
+    verb.buffer = impulse;
+    var verbGain = ctx.createGain(); verbGain.gain.value = 0.4;
+    verb.connect(verbGain); verbGain.connect(master);
+
+    var bus = ctx.createGain(); bus.gain.value = 1; bus.connect(master);
+    function send(node, wet){
+      node.connect(bus);
+      if(wet > 0){ var g = ctx.createGain(); g.gain.value = wet; node.connect(g); g.connect(verb); }
+    }
+    function panner(value){
+      if(ctx.createStereoPanner){ var p = ctx.createStereoPanner(); p.pan.value = value; return p; }
+      return ctx.createGain();
+    }
+
+    var t0 = ctx.currentTime + 0.06;
+    var fusionAt = t0 + 3.7;   /* o instante em que as energias se encontram */
+
+    /* --- aproximação: duas energias convergindo para o mesmo tom --- */
+    function approaching(fromHz, toHz, panFrom, peak){
+      var osc = ctx.createOscillator(); osc.type = "sine";
+      osc.frequency.setValueAtTime(fromHz, t0);
+      osc.frequency.exponentialRampToValueAtTime(toHz, fusionAt);
+      var vib = ctx.createOscillator(); vib.frequency.value = 5.5;
+      var vibGain = ctx.createGain();
+      vibGain.gain.setValueAtTime(0, t0);
+      vibGain.gain.linearRampToValueAtTime(toHz * 0.012, fusionAt);
+      vib.connect(vibGain); vibGain.connect(osc.frequency);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(peak, t0 + 1.6);
+      g.gain.linearRampToValueAtTime(peak * 1.5, fusionAt - 0.15);
+      g.gain.linearRampToValueAtTime(0, fusionAt + 0.25);
+      var pan = panner(panFrom);
+      if(pan.pan) pan.pan.linearRampToValueAtTime(0, fusionAt);
+      osc.connect(g); g.connect(pan); send(pan, 0.5);
+      osc.start(t0); vib.start(t0);
+      osc.stop(fusionAt + 0.4); vib.stop(fusionAt + 0.4);
+    }
+    approaching(140, 622, -0.8, 0.13);   /* energia grave subindo, da esquerda */
+    approaching(988, 622, 0.8, 0.08);    /* energia aguda descendo, da direita */
+    approaching(70, 311, 0, 0.1);        /* sub-grave acompanhando por baixo */
+
+    /* chiado de energia subindo junto */
+    var sweep = ctx.createBufferSource(); sweep.buffer = noiseBuffer(4.2); sweep.loop = true;
+    var sweepFilter = ctx.createBiquadFilter(); sweepFilter.type = "bandpass"; sweepFilter.Q.value = 7;
+    sweepFilter.frequency.setValueAtTime(280, t0);
+    sweepFilter.frequency.exponentialRampToValueAtTime(2600, fusionAt);
+    var sweepGain = ctx.createGain();
+    sweepGain.gain.setValueAtTime(0, t0);
+    sweepGain.gain.linearRampToValueAtTime(0.045, fusionAt - 0.2);
+    sweepGain.gain.linearRampToValueAtTime(0, fusionAt + 0.3);
+    sweep.connect(sweepFilter); sweepFilter.connect(sweepGain); send(sweepGain, 0.3);
+    sweep.start(t0); sweep.stop(fusionAt + 0.5);
+
+    /* --- fusão: pulso grave + acorde que abre --- */
+    var boom = ctx.createOscillator(); boom.type = "sine";
+    boom.frequency.setValueAtTime(152, fusionAt);
+    boom.frequency.exponentialRampToValueAtTime(36, fusionAt + 1.7);
+    var boomGain = ctx.createGain();
+    boomGain.gain.setValueAtTime(0, fusionAt);
+    boomGain.gain.linearRampToValueAtTime(0.5, fusionAt + 0.05);
+    boomGain.gain.exponentialRampToValueAtTime(0.001, fusionAt + 2.1);
+    boom.connect(boomGain); send(boomGain, 0.25);
+    boom.start(fusionAt); boom.stop(fusionAt + 2.3);
+
+    var burst = ctx.createBufferSource(); burst.buffer = noiseBuffer(2.4);
+    var burstFilter = ctx.createBiquadFilter(); burstFilter.type = "lowpass";
+    burstFilter.frequency.setValueAtTime(4200, fusionAt);
+    burstFilter.frequency.exponentialRampToValueAtTime(380, fusionAt + 1.9);
+    var burstGain = ctx.createGain();
+    burstGain.gain.setValueAtTime(0, fusionAt);
+    burstGain.gain.linearRampToValueAtTime(0.2, fusionAt + 0.06);
+    burstGain.gain.exponentialRampToValueAtTime(0.001, fusionAt + 2.1);
+    burst.connect(burstFilter); burstFilter.connect(burstGain); send(burstGain, 0.45);
+    burst.start(fusionAt); burst.stop(fusionAt + 2.4);
+
+    /* --- expansão: o som se abre para os lados --- */
+    [-1, 1].forEach(function(side){
+      var whoosh = ctx.createBufferSource(); whoosh.buffer = noiseBuffer(3); whoosh.loop = true;
+      var wf = ctx.createBiquadFilter(); wf.type = "bandpass"; wf.Q.value = 1.4;
+      wf.frequency.setValueAtTime(480, fusionAt);
+      wf.frequency.exponentialRampToValueAtTime(2900, fusionAt + 0.9);
+      wf.frequency.exponentialRampToValueAtTime(720, fusionAt + 2.6);
+      var wg = ctx.createGain();
+      wg.gain.setValueAtTime(0, fusionAt);
+      wg.gain.linearRampToValueAtTime(0.07, fusionAt + 0.7);
+      wg.gain.linearRampToValueAtTime(0, fusionAt + 2.8);
+      var pan = panner(0);
+      if(pan.pan) pan.pan.linearRampToValueAtTime(side * 0.9, fusionAt + 1.6);
+      whoosh.connect(wf); wf.connect(wg); wg.connect(pan); send(pan, 0.5);
+      whoosh.start(fusionAt); whoosh.stop(fusionAt + 3);
+    });
+
+    /* faíscas logo depois da fusão */
+    [784, 988, 1175, 1568].forEach(function(hz, idx){
+      var at = fusionAt + 0.18 + idx * 0.14;
+      var ping = ctx.createOscillator(); ping.type = "sine"; ping.frequency.value = hz;
+      var pg = ctx.createGain();
+      pg.gain.setValueAtTime(0, at);
+      pg.gain.linearRampToValueAtTime(0.055, at + 0.03);
+      pg.gain.exponentialRampToValueAtTime(0.001, at + 1.1);
+      var pan = panner(idx % 2 ? 0.45 : -0.45);
+      ping.connect(pg); pg.connect(pan); send(pan, 0.9);
+      ping.start(at); ping.stop(at + 1.3);
+    });
+
+    /* --- ambiente: o núcleo do MAX respirando na primeira dobra --- */
+    var padFilter = ctx.createBiquadFilter(); padFilter.type = "lowpass";
+    padFilter.frequency.setValueAtTime(320, t0);
+    padFilter.frequency.linearRampToValueAtTime(880, fusionAt + 1.2);
+    var padGain = ctx.createGain();
+    padGain.gain.setValueAtTime(0, t0);
+    padGain.gain.linearRampToValueAtTime(0.5, fusionAt + 1.4);
+    padFilter.connect(padGain); send(padGain, 0.55);
+
+    var lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
+    var lfoGain = ctx.createGain(); lfoGain.gain.value = 240;
+    lfo.connect(lfoGain); lfoGain.connect(padFilter.frequency); lfo.start(t0);
+    var breath = ctx.createOscillator(); breath.frequency.value = 0.09;
+    var breathGain = ctx.createGain(); breathGain.gain.value = 0.13;
+    breath.connect(breathGain); breathGain.connect(padGain.gain); breath.start(t0);
+
+    [[65.41, "sine", 0.16], [98, "sine", 0.11], [130.81, "triangle", 0.09],
+     [196, "sine", 0.07], [261.63, "triangle", 0.05], [392, "sine", 0.03]].forEach(function(spec){
+      var osc = ctx.createOscillator(); osc.type = spec[1]; osc.frequency.value = spec[0];
+      osc.detune.value = Math.random() * 8 - 4;
+      var g = ctx.createGain(); g.gain.value = spec[2];
+      osc.connect(g); g.connect(padFilter);
+      osc.start(t0);
+    });
+    return true;
+  }
+
+  function startSound(){
+    if(enabled){ applyVolume(); return; }
+    if(!ctx && !build()) return;
+    enabled = true;
+    mutedByUser = false;
+    if(suspendTimer){ clearTimeout(suspendTimer); suspendTimer = null; }
+    if(ctx.state === "suspended") ctx.resume();
+    applyVolume();
+    updateButton();
+  }
+
+  function stopSound(byUser){
+    enabled = false;
+    if(byUser) mutedByUser = true;
+    applyVolume();
+    updateButton();
+    if(ctx){
+      if(suspendTimer) clearTimeout(suspendTimer);
+      suspendTimer = setTimeout(function(){
+        if(!enabled && ctx.state === "running") ctx.suspend();
+      }, 500);
+    }
+  }
+
+  btn.addEventListener("click", function(){
+    if(enabled) stopSound(true); else startSound();
+  });
+
+  /* Primeiro toque/clique/tecla na capa já desperta o som —
+     exceto se a pessoa desligou no botão ou pede menos movimento */
+  function firstTouch(e){
+    if(enabled || mutedByUser || reducedMotion) return;
+    if(e.target && btn.contains(e.target)) return;
+    if(scrollFactor() > 0.2) startSound();
+  }
+  document.addEventListener("pointerdown", firstTouch, {passive:true});
+  document.addEventListener("keydown", firstTouch);
+
+  /* Rolou, desvanecendo; saiu da capa, para. Voltou ao topo, retoma. */
+  function onScroll(){
+    scrollTicking = false;
+    if(!ctx || !enabled) return;
+    var factor = scrollFactor();
+    if(factor > 0.02){
+      if(suspendTimer){ clearTimeout(suspendTimer); suspendTimer = null; }
+      if(ctx.state === "suspended" && !document.hidden) ctx.resume();
+      applyVolume();
+    } else {
+      applyVolume(); /* alvo zero: desvanece até o silêncio */
+      if(!suspendTimer){
+        suspendTimer = setTimeout(function(){
+          suspendTimer = null;
+          if(enabled && scrollFactor() <= 0.02 && ctx.state === "running") ctx.suspend();
+        }, 700);
+      }
+    }
+  }
+  window.addEventListener("scroll", function(){
+    if(!scrollTicking){ scrollTicking = true; window.requestAnimationFrame(onScroll); }
+  }, {passive:true});
+  window.addEventListener("resize", onScroll);
+
+  document.addEventListener("visibilitychange", function(){
+    if(!ctx || !enabled) return;
+    if(document.hidden){ if(ctx.state === "running") ctx.suspend(); }
+    else if(scrollFactor() > 0.02 && ctx.state === "suspended"){ ctx.resume(); applyVolume(); }
+  });
+
+  updateButton();
+})();
 </script>
 </body>
 </html>
