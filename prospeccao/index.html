@@ -111,7 +111,7 @@ button,input{font:inherit}
 .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 .hero .btn-ghost{background:rgba(8,19,32,.55);backdrop-filter:blur(6px)}
 .hero .scroll-cue{color:#c9d8e6}
-/* som de energia da primeira dobra — some conforme a rolagem */
+/* som de energia de partículas da primeira dobra — some conforme a rolagem */
 .sound-toggle{position:absolute;top:18px;right:max(20px,calc((100% - 1120px)/2 + 20px));z-index:4;
   display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:10px 16px;border-radius:999px;cursor:pointer;
   font-family:"Manrope",sans-serif;font-weight:700;font-size:13.5px;color:var(--fg);
@@ -680,8 +680,10 @@ footer{border-top:1px solid var(--line);padding:46px 0 calc(40px + max(env(safe-
 
   /* Cena da visita no pitch: corretor homem, de camisa social e
      sem prancheta, apresentando o imóvel ao casal com postura
-     segura e simpática, com os elementos gráficos abstratos do
-     MAX interagindo na própria cena. Toca uma única vez ao
+     segura e simpática — o marido é um modelo bem diferente do
+     corretor (careca, barba cheia, pele morena escura, porte mais
+     encorpado, suéter laranja) — com os elementos gráficos
+     abstratos do MAX interagindo na própria cena. Toca uma única vez ao
      entrar na tela, sem loop, e congela no quadro final. Só
      repete se a pessoa tocar em "Rever a cena". Sem movimento
      ou com economia de dados, fica o pôster e o botão. */
@@ -871,9 +873,10 @@ copyBtn.addEventListener("click", function(){
 </script>
 <script>
 /* ===== Som de energia do MAX na primeira dobra =====
-   O mesmo som da capa da apresentação: duas energias se aproximam,
-   se fundem num pulso e se expandem, virando um zumbido ambiente
-   enquanto a pessoa está na primeira dobra. Conforme ela rola a
+   Energia de partículas em movimento constante: um núcleo grave
+   respirando por baixo, fluxos de partículas orbitando de um lado
+   para o outro e pontinhos luminosos nascendo e sumindo o tempo
+   todo — sem aproximação, sem fusão, sem clímax. Conforme ela rola a
    página, o volume desvanece junto e o som para de vez ao sair da
    capa; ao voltar ao topo, ele retoma. Navegadores só liberam áudio
    depois de um toque/clique, então o som nasce no primeiro toque na
@@ -934,7 +937,7 @@ copyBtn.addEventListener("click", function(){
     master.gain.value = 0;
     master.connect(comp);
 
-    /* reverberação simples, para a energia soar espaçosa */
+    /* reverberação simples, para as partículas soarem espaçosas */
     var verb = ctx.createConvolver();
     var impulseLen = Math.floor(ctx.sampleRate * 2.8);
     var impulse = ctx.createBuffer(2, impulseLen, ctx.sampleRate);
@@ -943,7 +946,7 @@ copyBtn.addEventListener("click", function(){
       for(var i = 0; i < impulseLen; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / impulseLen, 2.6);
     }
     verb.buffer = impulse;
-    var verbGain = ctx.createGain(); verbGain.gain.value = 0.4;
+    var verbGain = ctx.createGain(); verbGain.gain.value = 0.42;
     verb.connect(verbGain); verbGain.connect(master);
 
     var bus = ctx.createGain(); bus.gain.value = 1; bus.connect(master);
@@ -955,123 +958,93 @@ copyBtn.addEventListener("click", function(){
       if(ctx.createStereoPanner){ var p = ctx.createStereoPanner(); p.pan.value = value; return p; }
       return ctx.createGain();
     }
+    /* oscilador lento modulando um parâmetro: é o movimento constante */
+    function lfo(rate, depth, param, t0){
+      var osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = rate;
+      var g = ctx.createGain(); g.gain.value = depth;
+      osc.connect(g); g.connect(param); osc.start(t0);
+      return osc;
+    }
 
     var t0 = ctx.currentTime + 0.06;
-    var fusionAt = t0 + 3.7;   /* o instante em que as energias se encontram */
 
-    /* --- aproximação: duas energias convergindo para o mesmo tom --- */
-    function approaching(fromHz, toHz, panFrom, peak){
-      var osc = ctx.createOscillator(); osc.type = "sine";
-      osc.frequency.setValueAtTime(fromHz, t0);
-      osc.frequency.exponentialRampToValueAtTime(toHz, fusionAt);
-      var vib = ctx.createOscillator(); vib.frequency.value = 5.5;
-      var vibGain = ctx.createGain();
-      vibGain.gain.setValueAtTime(0, t0);
-      vibGain.gain.linearRampToValueAtTime(toHz * 0.012, fusionAt);
-      vib.connect(vibGain); vibGain.connect(osc.frequency);
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0, t0);
-      g.gain.linearRampToValueAtTime(peak, t0 + 1.6);
-      g.gain.linearRampToValueAtTime(peak * 1.5, fusionAt - 0.15);
-      g.gain.linearRampToValueAtTime(0, fusionAt + 0.25);
-      var pan = panner(panFrom);
-      if(pan.pan) pan.pan.linearRampToValueAtTime(0, fusionAt);
-      osc.connect(g); g.connect(pan); send(pan, 0.5);
-      osc.start(t0); vib.start(t0);
-      osc.stop(fusionAt + 0.4); vib.stop(fusionAt + 0.4);
-    }
-    approaching(140, 622, -0.8, 0.13);   /* energia grave subindo, da esquerda */
-    approaching(988, 622, 0.8, 0.08);    /* energia aguda descendo, da direita */
-    approaching(70, 311, 0, 0.1);        /* sub-grave acompanhando por baixo */
-
-    /* chiado de energia subindo junto */
-    var sweep = ctx.createBufferSource(); sweep.buffer = noiseBuffer(4.2); sweep.loop = true;
-    var sweepFilter = ctx.createBiquadFilter(); sweepFilter.type = "bandpass"; sweepFilter.Q.value = 7;
-    sweepFilter.frequency.setValueAtTime(280, t0);
-    sweepFilter.frequency.exponentialRampToValueAtTime(2600, fusionAt);
-    var sweepGain = ctx.createGain();
-    sweepGain.gain.setValueAtTime(0, t0);
-    sweepGain.gain.linearRampToValueAtTime(0.045, fusionAt - 0.2);
-    sweepGain.gain.linearRampToValueAtTime(0, fusionAt + 0.3);
-    sweep.connect(sweepFilter); sweepFilter.connect(sweepGain); send(sweepGain, 0.3);
-    sweep.start(t0); sweep.stop(fusionAt + 0.5);
-
-    /* --- fusão: pulso grave + acorde que abre --- */
-    var boom = ctx.createOscillator(); boom.type = "sine";
-    boom.frequency.setValueAtTime(152, fusionAt);
-    boom.frequency.exponentialRampToValueAtTime(36, fusionAt + 1.7);
-    var boomGain = ctx.createGain();
-    boomGain.gain.setValueAtTime(0, fusionAt);
-    boomGain.gain.linearRampToValueAtTime(0.5, fusionAt + 0.05);
-    boomGain.gain.exponentialRampToValueAtTime(0.001, fusionAt + 2.1);
-    boom.connect(boomGain); send(boomGain, 0.25);
-    boom.start(fusionAt); boom.stop(fusionAt + 2.3);
-
-    var burst = ctx.createBufferSource(); burst.buffer = noiseBuffer(2.4);
-    var burstFilter = ctx.createBiquadFilter(); burstFilter.type = "lowpass";
-    burstFilter.frequency.setValueAtTime(4200, fusionAt);
-    burstFilter.frequency.exponentialRampToValueAtTime(380, fusionAt + 1.9);
-    var burstGain = ctx.createGain();
-    burstGain.gain.setValueAtTime(0, fusionAt);
-    burstGain.gain.linearRampToValueAtTime(0.2, fusionAt + 0.06);
-    burstGain.gain.exponentialRampToValueAtTime(0.001, fusionAt + 2.1);
-    burst.connect(burstFilter); burstFilter.connect(burstGain); send(burstGain, 0.45);
-    burst.start(fusionAt); burst.stop(fusionAt + 2.4);
-
-    /* --- expansão: o som se abre para os lados --- */
-    [-1, 1].forEach(function(side){
-      var whoosh = ctx.createBufferSource(); whoosh.buffer = noiseBuffer(3); whoosh.loop = true;
-      var wf = ctx.createBiquadFilter(); wf.type = "bandpass"; wf.Q.value = 1.4;
-      wf.frequency.setValueAtTime(480, fusionAt);
-      wf.frequency.exponentialRampToValueAtTime(2900, fusionAt + 0.9);
-      wf.frequency.exponentialRampToValueAtTime(720, fusionAt + 2.6);
-      var wg = ctx.createGain();
-      wg.gain.setValueAtTime(0, fusionAt);
-      wg.gain.linearRampToValueAtTime(0.07, fusionAt + 0.7);
-      wg.gain.linearRampToValueAtTime(0, fusionAt + 2.8);
-      var pan = panner(0);
-      if(pan.pan) pan.pan.linearRampToValueAtTime(side * 0.9, fusionAt + 1.6);
-      whoosh.connect(wf); wf.connect(wg); wg.connect(pan); send(pan, 0.5);
-      whoosh.start(fusionAt); whoosh.stop(fusionAt + 3);
-    });
-
-    /* faíscas logo depois da fusão */
-    [784, 988, 1175, 1568].forEach(function(hz, idx){
-      var at = fusionAt + 0.18 + idx * 0.14;
-      var ping = ctx.createOscillator(); ping.type = "sine"; ping.frequency.value = hz;
-      var pg = ctx.createGain();
-      pg.gain.setValueAtTime(0, at);
-      pg.gain.linearRampToValueAtTime(0.055, at + 0.03);
-      pg.gain.exponentialRampToValueAtTime(0.001, at + 1.1);
-      var pan = panner(idx % 2 ? 0.45 : -0.45);
-      ping.connect(pg); pg.connect(pan); send(pan, 0.9);
-      ping.start(at); ping.stop(at + 1.3);
-    });
-
-    /* --- ambiente: o núcleo do MAX respirando na primeira dobra --- */
-    var padFilter = ctx.createBiquadFilter(); padFilter.type = "lowpass";
-    padFilter.frequency.setValueAtTime(320, t0);
-    padFilter.frequency.linearRampToValueAtTime(880, fusionAt + 1.2);
-    var padGain = ctx.createGain();
-    padGain.gain.setValueAtTime(0, t0);
-    padGain.gain.linearRampToValueAtTime(0.5, fusionAt + 1.4);
-    padFilter.connect(padGain); send(padGain, 0.55);
-
-    var lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
-    var lfoGain = ctx.createGain(); lfoGain.gain.value = 240;
-    lfo.connect(lfoGain); lfoGain.connect(padFilter.frequency); lfo.start(t0);
-    var breath = ctx.createOscillator(); breath.frequency.value = 0.09;
-    var breathGain = ctx.createGain(); breathGain.gain.value = 0.13;
-    breath.connect(breathGain); breathGain.connect(padGain.gain); breath.start(t0);
-
-    [[65.41, "sine", 0.16], [98, "sine", 0.11], [130.81, "triangle", 0.09],
-     [196, "sine", 0.07], [261.63, "triangle", 0.05], [392, "sine", 0.03]].forEach(function(spec){
+    /* --- núcleo: energia constante por baixo, respirando devagar --- */
+    var coreFilter = ctx.createBiquadFilter(); coreFilter.type = "lowpass";
+    coreFilter.frequency.value = 620;
+    lfo(0.06, 190, coreFilter.frequency, t0);
+    var coreGain = ctx.createGain();
+    coreGain.gain.setValueAtTime(0, t0);
+    coreGain.gain.linearRampToValueAtTime(0.34, t0 + 1.4);
+    lfo(0.08, 0.06, coreGain.gain, t0);
+    coreFilter.connect(coreGain); send(coreGain, 0.5);
+    [[65.41, "sine", 0.15], [98, "sine", 0.1], [130.81, "triangle", 0.075],
+     [196, "sine", 0.05], [261.63, "triangle", 0.034]].forEach(function(spec){
       var osc = ctx.createOscillator(); osc.type = spec[1]; osc.frequency.value = spec[0];
       osc.detune.value = Math.random() * 8 - 4;
       var g = ctx.createGain(); g.gain.value = spec[2];
-      osc.connect(g); g.connect(padFilter);
+      osc.connect(g); g.connect(coreFilter);
       osc.start(t0);
     });
+
+    /* --- fluxos de partículas orbitando: ruído filtrado que gira
+           de um lado para o outro, sem começo nem clímax --- */
+    [
+      {rate:0.05,  freq:900,  sweep:520,  q:11, gain:0.03,  panRate:0.045},
+      {rate:0.073, freq:1500, sweep:760,  q:13, gain:0.024, panRate:0.067},
+      {rate:0.11,  freq:2300, sweep:980,  q:15, gain:0.017, panRate:0.093}
+    ].forEach(function(spec){
+      var src = ctx.createBufferSource(); src.buffer = noiseBuffer(4); src.loop = true;
+      var filter = ctx.createBiquadFilter(); filter.type = "bandpass";
+      filter.frequency.value = spec.freq; filter.Q.value = spec.q;
+      lfo(spec.rate, spec.sweep, filter.frequency, t0);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(spec.gain, t0 + 1.6);
+      lfo(spec.rate * 1.7, spec.gain * 0.55, g.gain, t0);
+      var pan = panner(0);
+      if(pan.pan) lfo(spec.panRate, 0.78, pan.pan, t0);
+      src.connect(filter); filter.connect(g); g.connect(pan); send(pan, 0.45);
+      src.start(t0);
+    });
+
+    /* --- brilho agudo contínuo, tremulando como poeira luminosa --- */
+    [[1244.5, 0.011, 0.13], [1866.5, 0.008, 0.17], [2489, 0.006, 0.21]].forEach(function(spec){
+      var osc = ctx.createOscillator(); osc.type = "sine"; osc.frequency.value = spec[0];
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(spec[1], t0 + 1.8);
+      lfo(spec[2], spec[1] * 0.7, g.gain, t0);
+      var pan = panner(0);
+      if(pan.pan) lfo(spec[2] * 0.6, 0.5, pan.pan, t0);
+      osc.connect(g); g.connect(pan); send(pan, 0.8);
+      osc.start(t0);
+    });
+
+    /* --- partículas soltas: pontinhos de energia nascendo e
+           sumindo o tempo todo, em volta da cabeça --- */
+    var particleNotes = [784, 988, 1174.7, 1568, 1760, 2093, 2349.3, 2637, 3135.9, 3520];
+    function spawnParticle(){
+      if(!ctx || ctx.state !== "running" || !enabled || scrollFactor() <= 0.02) return;
+      var at = ctx.currentTime + Math.random() * 0.14;
+      var hz = particleNotes[Math.floor(Math.random() * particleNotes.length)];
+      var osc = ctx.createOscillator(); osc.type = "sine";
+      osc.frequency.value = hz * (1 + (Math.random() - 0.5) * 0.012);
+      var peak = 0.012 + Math.random() * 0.03;
+      var decay = 0.35 + Math.random() * 0.6;
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0, at);
+      g.gain.linearRampToValueAtTime(peak, at + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.001, at + decay);
+      var pan = panner(Math.random() * 1.7 - 0.85);
+      osc.connect(g); g.connect(pan); send(pan, 0.95);
+      osc.start(at); osc.stop(at + decay + 0.1);
+    }
+    setInterval(function(){
+      spawnParticle();
+      if(Math.random() < 0.6) spawnParticle();
+      if(Math.random() < 0.25) spawnParticle();
+    }, 170);
+
     return true;
   }
 
