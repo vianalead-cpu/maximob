@@ -94,10 +94,10 @@ button{background:#0c1c2e;color:#eef4fb;border:1px solid #1d3550;border-radius:9
 <p class="sub">A conversão em venda é da equipe de vendas. O MAX entrega a visita qualificada e o corretor preparado.</p></section>
 
 <section class="slide" style="justify-content:flex-start;padding-top:5vh"><video class="bg" autoplay muted loop playsinline poster="../apresentacao/assets/max-poster.jpg"><source src="../apresentacao/assets/max-capa-hd.mp4"></video><div class="shade"></div><video class="bg" autoplay muted loop playsinline poster="../apresentacao/assets/max-poster.jpg"><source src="../apresentacao/assets/max-capa-hd.mp4"></video><div class="shade"></div><div class="k">Para começar</div><h2>Quatro passos, <span>sem burocracia</span></h2><div class="grid">
-<div class="card"><img src="../apresentacao/assets/max-etapa4-agendamento-destaque.webp" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:12px"><b>1 · Decisão</b><p>Escolher faixa e opção. Primeiro mês antecipado.</p></div>
-<div class="card"><img src="../apresentacao/assets/max-etapa1-mix-7-imoveis-fachadas.webp" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:12px"><b>2 · Mix de 7 imóveis</b><p>Gerente define os 7 imóveis do mix.</p></div>
-<div class="card"><img src="../apresentacao/assets/max-etapa2-anuncio-celular.webp" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:12px"><b>3 · Produção</b><p>Fotos e vídeos do imóvel isca.</p></div>
-<div class="card"><img src="../apresentacao/assets/max-etapa3-pagina-vendas.webp" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:12px"><b>4 · No ar</b><p>Aprovar página e campanha. Veiculação começando.</p></div></div></section>
+<div class="card step hot" style="opacity:0;transform:translateY(24px);transition:all .6s"><img src="../apresentacao/assets/max-decisao.webp" style="width:100%;height:300px;object-fit:cover;border-radius:12px;margin-bottom:12px"><b>1 · Decisão — o mais importante</b><p>Escolher a faixa a ser trabalhada e a opção de contrato. Primeiro mês antecipado.</p></div>
+<div class="card step" style="opacity:0;transform:translateY(24px);transition:all .6s"><img src="../apresentacao/assets/max-etapa1-mix-7-imoveis-fachadas.webp" style="width:100%;height:300px;object-fit:cover;border-radius:12px;margin-bottom:12px"><b>2 · Mix de 7 imóveis</b><p>Gerente define os 7 imóveis do mix.</p></div>
+<div class="card step" style="opacity:0;transform:translateY(24px);transition:all .6s"><img src="../apresentacao/assets/max-etapa2-anuncio-celular.webp" style="width:100%;height:300px;object-fit:cover;border-radius:12px;margin-bottom:12px"><b>3 · Produção</b><p>Fotos e vídeos do imóvel isca.</p></div>
+<div class="card step" style="opacity:0;transform:translateY(24px);transition:all .6s"><img src="../apresentacao/assets/max-etapa3-pagina-vendas.webp" style="width:100%;height:300px;object-fit:cover;border-radius:12px;margin-bottom:12px"><b>4 · No ar</b><p>Aprovar página e campanha. Veiculação começando.</p></div></div></section>
 
 <section class="slide"><video class="bg" autoplay muted loop playsinline poster="../apresentacao/assets/max-poster.jpg"><source src="../apresentacao/assets/max-capa-hd.mp4"></video><div class="shade"></div><video class="bg" autoplay muted loop playsinline poster="../apresentacao/assets/max-poster.jpg"><source src="../apresentacao/assets/max-capa-hd.mp4"></video><div class="shade"></div>
 <div class="k">Decisão</div><h2>Qual faixa e qual opção fazem mais sentido <span>para começarmos?</span></h2>
@@ -108,7 +108,7 @@ button{background:#0c1c2e;color:#eef4fb;border:1px solid #1d3550;border-radius:9
 <script>
 let i=0;const s=[...document.querySelectorAll('.slide')];
 function show(){s.forEach((e,n)=>e.classList.toggle('on',n===i));document.getElementById('count').textContent=(i+1)+' / '+s.length;document.getElementById('bar').style.width=((i+1)/s.length*100)+'%';document.getElementById('next').style.display=i===s.length-1?'none':''}
-function go(d){i=Math.max(0,Math.min(s.length-1,i+d));show()}
+function go(d){if(d>0){const steps=[...s[i].querySelectorAll('.step')].filter(e=>e.style.opacity!=='1');if(steps.length){steps[0].style.opacity='1';steps[0].style.transform='none';return}}i=Math.max(0,Math.min(s.length-1,i+d));show()}
 addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')go(1);if(e.key==='ArrowLeft')go(-1)});
 let x=null;addEventListener('touchstart',e=>x=e.touches[0].clientX);addEventListener('touchend',e=>{if(x===null)return;let d=e.changedTouches[0].clientX-x;if(Math.abs(d)>50)go(d<0?1:-1);x=null});
 const tipo=(new URLSearchParams(location.search).get('tipo')||'CLIENTE').toUpperCase();
