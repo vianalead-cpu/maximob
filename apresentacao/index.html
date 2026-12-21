@@ -109,8 +109,9 @@
   /* etapas: surgem item por item */
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.8vw,24px)}
   .step{
+    display:flex;flex-direction:column;
     background:var(--card);border:1px solid var(--card-border);border-radius:18px;
-    padding:clamp(18px,2.4vw,30px);
+    padding:clamp(16px,2vw,24px);
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
     opacity:0;transform:translateY(34px) scale(.97);
     transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1),border-color .4s,box-shadow .4s;
@@ -126,6 +127,15 @@
   .step h3{font-size:clamp(19px,2.2vw,27px);font-weight:700;margin-bottom:8px}
   .step p{font-size:clamp(14.5px,1.6vw,18px);line-height:1.45;color:var(--muted)}
   .step p strong{color:var(--fg);font-weight:600}
+  /* imagem que ilustra cada etapa do fluxo */
+  .step-media{
+    width:100%;aspect-ratio:16/7;margin:auto 0 0;padding-top:14px;
+  }
+  .step-media img{
+    display:block;width:100%;height:100%;object-fit:cover;
+    border-radius:14px;border:1px solid rgba(34,179,192,.45);
+    box-shadow:0 10px 28px rgba(0,0,0,.45);background:#050d1a;
+  }
 
   /* card 5 · dossiê da IA MAX — o mais importante do fluxo */
   .step.featured{
@@ -309,7 +319,8 @@
 
   @media (max-width:860px){
     .steps{grid-template-columns:1fr;gap:10px}
-    .step{display:flex;gap:14px;align-items:flex-start;padding:14px 16px}
+    .step{display:grid;grid-template-columns:36px 1fr;column-gap:14px;align-items:start;padding:14px 16px}
+    .step-media{grid-column:1/-1;aspect-ratio:16/8;padding-top:12px}
     .step-num{width:36px;height:36px;font-size:16px;margin:0;flex:none}
     .step h3{font-size:18px;margin-bottom:3px}
     .step p{font-size:14.5px}
@@ -416,21 +427,33 @@
           <div class="step-num">1</div>
           <div><h3>Mix de imóveis</h3>
           <p>Definição do <strong>mix de sete imóveis</strong> e escolha do <strong>imóvel isca</strong> da campanha.</p></div>
+          <figure class="step-media">
+            <img src="assets/max-etapa1-mix-imoveis.webp" alt="Montagem com sete imóveis, o principal em destaque no centro com moldura dourada" loading="lazy" />
+          </figure>
         </article>
         <article class="step" data-reveal>
           <div class="step-num">2</div>
           <div><h3>Anúncio em vídeo</h3>
           <p>O <strong>imóvel isca</strong> aparece na tela do cliente.</p></div>
+          <figure class="step-media">
+            <img src="assets/max-etapa2-anuncio-celular.webp" alt="Celular na vertical exibindo o anúncio em vídeo do imóvel isca" loading="lazy" />
+          </figure>
         </article>
         <article class="step" data-reveal>
           <div class="step-num">3</div>
           <div><h3>Página de vendas</h3>
           <p>Em <strong>domínio.com</strong>, ele conhece o <strong>imóvel isca</strong> em detalhes.</p></div>
+          <figure class="step-media">
+            <img src="assets/max-etapa3-pagina-vendas.webp" alt="Página de vendas do imóvel isca em destaque na tela de um notebook, com foto principal e galeria" loading="lazy" />
+          </figure>
         </article>
         <article class="step" data-reveal>
           <div class="step-num">4</div>
           <div><h3>Agendamento</h3>
           <p>Ele conta o que procura, escolhe o dia e pede a visita.</p></div>
+          <figure class="step-media">
+            <img src="assets/max-etapa4-agendamento.webp" alt="Formulário de agendamento dentro da página de vendas, com calendário e horários para escolher" loading="lazy" />
+          </figure>
         </article>
         <article class="step featured" data-reveal>
           <div class="featured-head">
@@ -451,6 +474,9 @@
           <div class="step-num">6</div>
           <div><h3>Visita</h3>
           <p>O corretor encontra quem já decidiu conhecer o imóvel.</p></div>
+          <figure class="step-media">
+            <img src="assets/max-visita-cena-poster.jpg" alt="Cliente fazendo a visita ao imóvel junto com a corretora, conversando na sala" loading="lazy" />
+          </figure>
         </article>
       </div>
     </div>
