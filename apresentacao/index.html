@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>MAX - Visitas que Vendem · Apresentação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#050d1a;
+    --fg:#eef4fb;
+    --muted:#b9c9dc;
+    --teal:#22b3c0;
+    --teal-soft:rgba(34,179,192,.55);
+    --gold:#f2b04e;
+    --card:rgba(7,18,33,.72);
+    --card-border:rgba(34,179,192,.35);
+    --controls-h:64px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);color:var(--fg);
+    font-family:"Inter",system-ui,sans-serif;
+    overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  h1,h2,h3{font-family:"Manrope",system-ui,sans-serif}
+
+  /* ---------- progresso ---------- */
+  .progress{position:fixed;top:0;left:0;right:0;height:4px;background:rgba(255,255,255,.08);z-index:40}
+  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .55s cubic-bezier(.22,1,.36,1)}
+
+  /* ---------- slides ---------- */
+  .deck{position:fixed;inset:0}
+  .slide{
+    position:absolute;inset:0;
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .6s ease,visibility .6s;
+    overflow-y:auto;overflow-x:hidden;
+    scrollbar-width:none;
+  }
+  .slide::-webkit-scrollbar{display:none}
+  .slide.active{opacity:1;visibility:visible;pointer-events:auto}
+  .slide-inner{
+    min-height:100%;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:clamp(28px,5vh,56px) clamp(20px,5vw,72px) calc(var(--controls-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 28px);
+    max-width:1440px;margin:0 auto;width:100%;
+    position:relative;z-index:2;
+  }
+
+  /* fundo com a arte do MAX atenuada (slides internos) */
+  .slide-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+  .slide-bg img{width:100%;height:100%;object-fit:cover;opacity:.5}
+  .slide-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.62}
+  .slide-bg::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(5,13,26,.84) 0%,rgba(5,13,26,.58) 45%,rgba(5,13,26,.9) 100%)}
+
+  /* ---------- capa / fechamento com vídeo ---------- */
+  .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  .hero-shade{position:absolute;inset:0;z-index:1;
+    background:linear-gradient(180deg,rgba(5,13,26,.25) 0%,transparent 35%,transparent 55%,rgba(5,13,26,.78) 100%)}
+  .cover .slide-inner,.closing .slide-inner{justify-content:flex-end}
+  .closing .slide-inner{align-items:center;text-align:center;transition:transform 2.8s cubic-bezier(.22,1,.36,1)}
+  .closing .hero-video{transform-origin:50% 30%;transition:transform 2.8s cubic-bezier(.22,1,.36,1),opacity 2.8s ease,filter 2.8s ease}
+  .closing.settled .hero-video{transform:translateY(-24%) scale(1.04);opacity:.6;filter:saturate(.92)}
+  .closing.settled .hero-shade{background:linear-gradient(180deg,rgba(5,13,26,.18) 0%,transparent 30%,rgba(5,13,26,.5) 56%,#050d1a 80%)}
+  .closing.settled .slide-inner{transform:translateY(-2vh)}
+  .closing.settled .hero-title{text-shadow:0 4px 44px rgba(34,179,192,.35)}
+  .closing.settled .hero-sub{color:#ffffff}
+  .hero-kicker{
+    font-family:"Manrope",sans-serif;font-weight:700;letter-spacing:.34em;
+    font-size:clamp(11px,1.4vw,14px);color:var(--teal);text-transform:uppercase;
+    margin-bottom:14px;
+  }
+  .hero-title{
+    font-size:clamp(44px,8.5vw,104px);font-weight:800;line-height:1.02;letter-spacing:-.01em;
+    text-shadow:0 4px 40px rgba(0,0,0,.55);
+  }
+  .hero-title .accent{color:var(--teal)}
+  .hero-sub{
+    margin-top:18px;font-size:clamp(17px,2.6vw,28px);line-height:1.35;color:var(--fg);
+    max-width:22em;text-shadow:0 2px 18px rgba(0,0,0,.6);
+  }
+  .closing .hero-sub{max-width:26em}
+  .signature{margin-top:26px;font-size:clamp(13px,1.6vw,16px);color:var(--muted);letter-spacing:.04em}
+  .signature strong{color:var(--fg);font-family:"Manrope",sans-serif}
+
+  /* entrada dos textos da capa */
+  .rise{opacity:0;transform:translateY(26px)}
+  .slide.active .rise{animation:rise .9s cubic-bezier(.22,1,.36,1) forwards}
+  .slide.active .rise.d1{animation-delay:.15s}
+  .slide.active .rise.d2{animation-delay:.35s}
+  .slide.active .rise.d3{animation-delay:.6s}
+  @keyframes rise{to{opacity:1;transform:none}}
+
+  /* ---------- slides internos ---------- */
+  .slide-title{
+    font-size:clamp(30px,4.6vw,58px);font-weight:800;line-height:1.12;letter-spacing:-.01em;
+    margin-bottom:clamp(22px,4vh,44px);max-width:20em;
+  }
+  .slide-title .accent{color:var(--teal)}
+
+  /* etapas: surgem item por item */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.8vw,24px)}
+  .step{
+    background:var(--card);border:1px solid var(--card-border);border-radius:18px;
+    padding:clamp(18px,2.4vw,30px);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    opacity:0;transform:translateY(34px) scale(.97);
+    transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1),border-color .4s,box-shadow .4s;
+  }
+  .step.shown{opacity:1;transform:none}
+  .step.current{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal-soft),0 18px 44px rgba(0,0,0,.45)}
+  .step-num{
+    width:44px;height:44px;border-radius:50%;background:var(--teal);color:#04222a;
+    font-family:"Manrope",sans-serif;font-weight:800;font-size:19px;
+    display:flex;align-items:center;justify-content:center;margin-bottom:16px;
+  }
+  .step.current .step-num{background:var(--gold)}
+  .step h3{font-size:clamp(19px,2.2vw,27px);font-weight:700;margin-bottom:8px}
+  .step p{font-size:clamp(14.5px,1.6vw,18px);line-height:1.45;color:var(--muted)}
+  .step p strong{color:var(--fg);font-weight:600}
+
+  /* valor */
+  .value-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.8vw,24px)}
+  .value-card{
+    background:var(--card);border:1px solid var(--card-border);border-radius:18px;
+    padding:clamp(22px,3vw,38px);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    opacity:0;transform:translateY(34px) scale(.97);
+    transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1),border-color .4s,box-shadow .4s;
+  }
+  .value-card.shown{opacity:1;transform:none}
+  .value-card.current{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal-soft),0 18px 44px rgba(0,0,0,.45)}
+  .value-card h3{font-size:clamp(21px,2.6vw,32px);font-weight:700;margin-bottom:12px}
+  .value-card p{font-size:clamp(15px,1.8vw,20px);line-height:1.55;color:var(--muted)}
+  .value-card p strong{color:var(--fg);font-weight:600}
+  .value-card .tag{
+    display:inline-block;font-family:"Manrope",sans-serif;font-weight:700;font-size:12px;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--teal);margin-bottom:14px;
+  }
+  .value-final{
+    margin-top:clamp(14px,2.4vh,26px);text-align:center;
+    font-family:"Manrope",sans-serif;font-weight:800;
+    font-size:clamp(20px,3.2vw,38px);line-height:1.25;
+    padding:clamp(18px,2.6vw,30px);
+    border-radius:18px;border:1px solid rgba(242,176,78,.45);
+    background:linear-gradient(90deg,rgba(34,179,192,.14),rgba(242,176,78,.14));
+    opacity:0;transform:translateY(34px) scale(.97);
+    transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1);
+  }
+  .value-final.shown{opacity:1;transform:none}
+  .value-final .accent{color:var(--gold)}
+
+  /* ---------- slides vindos do pitch ---------- */
+  .slide-title.has-lead{margin-bottom:14px}
+  .slide-title .gold{color:var(--gold)}
+  .slide-lead{
+    font-size:clamp(16px,2vw,22px);line-height:1.5;color:var(--muted);
+    max-width:44em;margin-bottom:clamp(22px,4vh,40px);
+  }
+  .slide-lead strong{color:var(--fg);font-weight:600}
+
+  /* segundo argumento: capa do pitch */
+  .statement .slide-bg img{opacity:.85}
+  .statement .slide-bg video{opacity:.92}
+  .statement .slide-bg::after{
+    background:linear-gradient(90deg,rgba(5,13,26,.9) 0%,rgba(5,13,26,.62) 55%,rgba(5,13,26,.28) 100%),
+               linear-gradient(180deg,rgba(5,13,26,.35) 0%,transparent 40%,rgba(5,13,26,.82) 100%);
+  }
+  .statement-title{
+    font-size:clamp(38px,6.4vw,82px);font-weight:800;line-height:1.06;letter-spacing:-.01em;
+    max-width:13em;text-shadow:0 4px 40px rgba(0,0,0,.55);
+  }
+  .statement-title .accent{color:var(--teal)}
+  .statement-sub{
+    margin-top:20px;font-size:clamp(17px,2.4vw,26px);line-height:1.4;color:var(--fg);
+    max-width:30em;text-shadow:0 2px 18px rgba(0,0,0,.65);
+  }
+  .beats{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.8vw,24px);margin-top:clamp(26px,4.5vh,48px)}
+  .beat,.move,.visit-point{
+    background:var(--card);border:1px solid var(--card-border);border-radius:18px;
+    padding:clamp(18px,2.4vw,30px);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    opacity:0;transform:translateY(34px) scale(.97);
+    transition:opacity .55s ease,transform .55s cubic-bezier(.22,1,.36,1),border-color .4s,box-shadow .4s;
+  }
+  .beat.shown,.move.shown,.visit-point.shown{opacity:1;transform:none}
+  .beat.current,.move.current,.visit-point.current{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal-soft),0 18px 44px rgba(0,0,0,.45)}
+  .beat .beat-num,.move .move-num{
+    display:block;font-family:"Manrope",sans-serif;font-weight:800;font-size:15px;
+    letter-spacing:.14em;color:var(--gold);margin-bottom:12px;
+  }
+  .beat h3{font-size:clamp(19px,2.2vw,27px);font-weight:700;line-height:1.25}
+  .beat p{margin-top:8px;font-size:clamp(14.5px,1.6vw,18px);line-height:1.45;color:var(--muted)}
+
+  /* primeiro olhar */
+  .moves{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.8vw,24px)}
+  .move h3{font-size:clamp(20px,2.3vw,28px);font-weight:700;margin-bottom:10px;line-height:1.2}
+  .move p{font-size:clamp(14.5px,1.6vw,17.5px);line-height:1.55;color:var(--muted)}
+  .move p strong{color:var(--fg);font-weight:600}
+
+  /* dia da visita */
+  .visit-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(16px,2.6vw,36px);align-items:center}
+  .visit-media{position:relative;margin:0;overflow:hidden;border-radius:18px;border:1px solid var(--card-border);background:#0a1a2c}
+  .visit-media img{display:block;width:100%;height:100%;max-height:58vh;object-fit:cover;transform-origin:54% 38%}
+  .slide.active .visit-media img{animation:visitZoom 20s ease-in-out infinite alternate}
+  @keyframes visitZoom{from{transform:scale(1.03)}to{transform:scale(1.11) translate(-1.4%,-1.2%)}}
+  .visit-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .fx-orbit{fill:none;stroke:rgba(96,224,238,.8);stroke-width:1.6;stroke-dasharray:5 11;stroke-linecap:round}
+  .fx-orbit.gold{stroke:rgba(242,176,78,.75)}
+  .slide.active .fx-orbit{animation:fxDash 9s linear infinite}
+  @keyframes fxDash{to{stroke-dashoffset:-320}}
+  .fx-ribbon{fill:none;stroke:url(#fxGrad);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:120 260;opacity:.95}
+  .fx-ribbon-soft{fill:none;stroke:url(#fxGrad);stroke-width:9;stroke-linecap:round;opacity:.16}
+  .slide.active .fx-ribbon{animation:fxFlow 6.5s linear infinite}
+  .slide.active .fx-ribbon.r2{animation-duration:8.5s;animation-direction:reverse}
+  @keyframes fxFlow{to{stroke-dashoffset:-380}}
+  .fx-dot{transform-box:fill-box;transform-origin:center}
+  .slide.active .fx-dot{animation:fxPulse 3.8s ease-in-out infinite}
+  @keyframes fxPulse{0%,100%{opacity:.25;transform:scale(.65)}50%{opacity:1;transform:scale(1.35)}}
+  .fx-glow{transform-box:fill-box;transform-origin:center}
+  .slide.active .fx-glow{animation:fxGlow 5s ease-in-out infinite}
+  @keyframes fxGlow{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:.95;transform:scale(1.18)}}
+  @media (prefers-reduced-motion:reduce){
+    .slide.active .visit-media img,.slide.active .fx-orbit,.slide.active .fx-ribbon,
+    .slide.active .fx-dot,.slide.active .fx-glow{animation:none}
+    .visit-fx{display:none}
+  }
+  @media print{
+    .slide-bg video,.visit-fx{display:none}
+    .visit-media img{transform:none!important}
+  }
+  .visit-points{display:grid;gap:clamp(10px,1.6vw,18px)}
+  .visit-point h3{font-size:clamp(19px,2.2vw,26px);font-weight:700;margin-bottom:8px}
+  .visit-point p{font-size:clamp(14.5px,1.7vw,18.5px);line-height:1.55;color:var(--muted)}
+  .visit-point.final{background:linear-gradient(90deg,rgba(34,179,192,.18),rgba(242,176,78,.14));border-color:rgba(242,176,78,.45)}
+  .visit-point.final p{font-family:"Manrope",sans-serif;font-weight:700;font-size:clamp(18px,2.2vw,25px);line-height:1.35;color:var(--fg)}
+  .visit-point.final .accent{color:var(--gold)}
+
+  @media (max-width:860px){
+    .beats,.moves{grid-template-columns:1fr;gap:10px}
+    .beat,.move,.visit-point{padding:14px 16px}
+    .visit-layout{grid-template-columns:1fr}
+    .visit-media img{max-height:34vh}
+    .statement .slide-inner{justify-content:center}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .beat,.move,.visit-point{transition:none}
+  }
+  @media print{
+    .beat,.move,.visit-point{opacity:1!important;transform:none!important}
+  }
+
+  /* ---------- controles ---------- */
+  .controls{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    height:calc(var(--controls-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:0 clamp(14px,3vw,36px) max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    background:linear-gradient(180deg,transparent,rgba(3,9,18,.82) 55%);
+  }
+  .ctrl-btn{
+    min-width:48px;height:48px;padding:0 18px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.28);background:rgba(7,18,33,.66);color:var(--fg);
+    font-family:"Manrope",sans-serif;font-weight:700;font-size:15px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    transition:opacity .3s,border-color .3s,background .3s;
+  }
+  .ctrl-btn:hover{border-color:var(--teal)}
+  .ctrl-btn:disabled{opacity:.32;cursor:default}
+  .ctrl-btn.next{background:var(--teal);border-color:var(--teal);color:#04222a}
+  .ctrl-btn.next:hover{background:#2cc4d2}
+  .ctrl-btn svg{width:18px;height:18px;flex:none}
+  .dots{display:flex;gap:9px;align-items:center}
+  .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.28);transition:background .3s,transform .3s}
+  .dot.on{background:var(--teal);transform:scale(1.35)}
+  .counter{font-family:"Manrope",sans-serif;font-weight:700;font-size:14px;color:var(--muted);min-width:44px;text-align:center}
+  .hint{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(var(--controls-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);
+    z-index:39;font-size:13px;color:rgba(238,244,251,.75);letter-spacing:.03em;
+    background:rgba(7,18,33,.55);padding:7px 16px;border-radius:999px;white-space:nowrap;
+    transition:opacity .6s;pointer-events:none;
+  }
+  .hint.gone{opacity:0}
+  .ctrl-right{display:flex;gap:10px;align-items:center}
+
+  @media (max-width:860px){
+    .steps{grid-template-columns:1fr;gap:10px}
+    .step{display:flex;gap:14px;align-items:flex-start;padding:14px 16px}
+    .step-num{width:36px;height:36px;font-size:16px;margin:0;flex:none}
+    .step h3{font-size:18px;margin-bottom:3px}
+    .step p{font-size:14.5px}
+    .value-grid{grid-template-columns:1fr}
+    .slide-inner{justify-content:flex-start;padding-top:34px}
+    .cover .slide-inner,.closing .slide-inner{justify-content:flex-end;padding-bottom:calc(var(--controls-h) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 36px)}
+    .hint{display:none}
+    .dots{display:none}
+    .counter{min-width:0}
+    .ctrl-btn{padding:0 14px}
+    .ctrl-btn .lbl{display:none}
+    .ctrl-btn.next .lbl{display:inline}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .slide,.step,.value-card,.value-final,.progress-fill,.closing .hero-video,.closing .slide-inner{transition:none}
+    .rise{opacity:1;transform:none}
+    .slide.active .rise{animation:none}
+  }
+  @media print{
+    body{overflow:visible}
+    .controls,.progress,.hint{display:none}
+    .deck{position:static}
+    .slide{position:relative;opacity:1;visibility:visible;pointer-events:auto;page-break-after:always;min-height:100vh}
+    .step,.value-card,.value-final,.rise{opacity:1!important;transform:none!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+<main class="deck" id="deck">
+
+  <!-- 1 · CAPA -->
+  <section class="slide cover active" aria-label="Capa">
+    <video class="hero-video" src="assets/max-capa-hd.mp4" poster="assets/max-poster.jpg"
+           autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="slide-inner">
+      <p class="hero-kicker rise">Apresentação</p>
+      <h1 class="hero-title rise d1">MAX<br /><span class="accent">Visitas que Vendem</span></h1>
+      <p class="hero-sub rise d2">O imóvel certo já está na sua carteira.<br />O cliente já está no digital.</p>
+      <p class="signature rise d3"><strong>MAX</strong> · por Leonardo Viana</p>
+    </div>
+  </section>
+
+  <!-- 2 · SEGUNDO ARGUMENTO (capa do pitch) -->
+  <section class="slide statement" aria-label="Seu próximo cliente ainda não sabe que quer visitar">
+    <div class="slide-bg" aria-hidden="true"><img src="assets/max-poster.jpg" alt="" /><video src="assets/max-capa-hd.mp4" poster="assets/max-poster.jpg" muted loop playsinline preload="metadata" tabindex="-1"></video></div>
+    <div class="slide-inner">
+      <h2 class="statement-title">Seu próximo cliente ainda <span class="accent">não sabe que quer visitar</span>.</h2>
+      <p class="statement-sub">Ele está nas redes sociais, distraído — até ver o imóvel certo, na hora certa.</p>
+      <div class="beats">
+        <article class="beat" data-reveal>
+          <span class="beat-num">01</span>
+          <h3>O MAX captura essa atenção</h3>
+        </article>
+        <article class="beat" data-reveal>
+          <span class="beat-num">02</span>
+          <h3>Desperta o interesse</h3>
+        </article>
+        <article class="beat" data-reveal>
+          <span class="beat-num">03</span>
+          <h3>Transforma curiosidade em visita agendada</h3>
+          <p>Com o corretor preparado para a conversa.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · PRIMEIRO OLHAR (pitch) -->
+  <section class="slide" aria-label="Do primeiro olhar à visita agendada">
+    <div class="slide-bg" aria-hidden="true"><img src="assets/max-poster.jpg" alt="" /><video src="assets/max-capa-hd.mp4" poster="assets/max-poster.jpg" muted loop playsinline preload="metadata" tabindex="-1"></video></div>
+    <div class="slide-inner">
+      <h2 class="slide-title has-lead">Do primeiro olhar à <span class="accent">visita agendada</span>.</h2>
+      <p class="slide-lead">Sem cadastro frio, sem lista de curiosos. O MAX conduz cada pessoa por um caminho simples: <strong>ver, se interessar, querer conhecer — e só então agendar</strong>.</p>
+      <div class="moves">
+        <article class="move" data-reveal>
+          <span class="move-num">01</span>
+          <h3>Desperta o interesse</h3>
+          <p>Cada campanha apresenta um imóvel para quem tem perfil para ele. Nada de anúncio genérico falando com todo mundo: a mensagem chega a quem pode se imaginar morando ali.</p>
+        </article>
+        <article class="move" data-reveal>
+          <span class="move-num">02</span>
+          <h3>O agendamento qualificado</h3>
+          <p>Esse é o objetivo principal — e o grande diferencial do MAX. Quem agenda a visita é o próprio cliente, já qualificado pela campanha: o agendamento nasce do <strong>comportamento</strong> e do <strong>interesse</strong> que ele demonstrou, não de um cadastro frio. A visita já chega qualificada.</p>
+        </article>
+        <article class="move" data-reveal>
+          <span class="move-num">03</span>
+          <h3>Prepara o corretor</h3>
+          <p>Antes do encontro, o corretor se prepara com a leitura do MAX: o que a pessoa procura, o que ela valoriza — <strong>e o que pode fazê-la decidir</strong>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · FLUXO -->
+  <section class="slide" aria-label="Do anúncio à visita">
+    <div class="slide-bg" aria-hidden="true"><img src="assets/max-poster.jpg" alt="" /></div>
+    <div class="slide-inner">
+      <h2 class="slide-title">Do anúncio à visita, <span class="accent">sem perder o cliente no caminho</span></h2>
+      <div class="steps">
+        <article class="step" data-reveal>
+          <div class="step-num">1</div>
+          <div><h3>Anúncio em vídeo</h3>
+          <p>Um imóvel da carteira aparece na tela do cliente.</p></div>
+        </article>
+        <article class="step" data-reveal>
+          <div class="step-num">2</div>
+          <div><h3>Página de vendas</h3>
+          <p>Em <strong>domínio.com</strong>, ele conhece o imóvel em detalhes.</p></div>
+        </article>
+        <article class="step" data-reveal>
+          <div class="step-num">3</div>
+          <div><h3>Formulário</h3>
+          <p>Ele conta o que procura e por quê.</p></div>
+        </article>
+        <article class="step" data-reveal>
+          <div class="step-num">4</div>
+          <div><h3>Agendamento</h3>
+          <p>Ele escolhe o dia e pede a visita.</p></div>
+        </article>
+        <article class="step" data-reveal>
+          <div class="step-num">5</div>
+          <div><h3>Dossiê no MAX Imob</h3>
+          <p>O dossiê reúne as informações, traz a análise e prepara o corretor com um roteiro de visitas.</p></div>
+        </article>
+        <article class="step" data-reveal>
+          <div class="step-num">6</div>
+          <div><h3>Visita</h3>
+          <p>O corretor encontra quem já decidiu conhecer o imóvel.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · DIA DA VISITA (pitch) -->
+  <section class="slide" aria-label="No dia da visita, ninguém está improvisando">
+    <div class="slide-bg" aria-hidden="true"><img src="assets/max-poster.jpg" alt="" /></div>
+    <div class="slide-inner">
+      <h2 class="slide-title">No dia da visita, <span class="accent">ninguém está improvisando</span>.</h2>
+      <div class="visit-layout">
+        <figure class="visit-media">
+          <img src="assets/max-visita-hd.webp" width="2048" height="1536" alt="Corretora recebendo um casal sorridente em visita a um apartamento, com os elementos abstratos do MAX interagindo entre eles" />
+          <svg class="visit-fx" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="fxGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#2fd4e8"/>
+                <stop offset=".55" stop-color="#7fe7f2"/>
+                <stop offset="1" stop-color="#f2b04e"/>
+              </linearGradient>
+              <radialGradient id="fxGlowGrad">
+                <stop offset="0" stop-color="rgba(120,235,250,.85)"/>
+                <stop offset=".55" stop-color="rgba(47,212,232,.28)"/>
+                <stop offset="1" stop-color="rgba(47,212,232,0)"/>
+              </radialGradient>
+            </defs>
+            <path class="fx-ribbon-soft" d="M238,358 C330,306 378,252 432,212 S556,300 646,332"/>
+            <path class="fx-ribbon-soft" d="M262,298 C356,344 498,346 626,278"/>
+            <path class="fx-ribbon" d="M238,358 C330,306 378,252 432,212 S556,300 646,332"/>
+            <path class="fx-ribbon r2" d="M262,298 C356,344 498,346 626,278"/>
+            <g>
+              <animateTransform attributeName="transform" type="rotate" from="0 432 205" to="360 432 205" dur="30s" repeatCount="indefinite"/>
+              <ellipse class="fx-orbit" cx="432" cy="205" rx="152" ry="56" transform="rotate(-18 432 205)"/>
+              <circle cx="576" cy="158" r="5" fill="#5fe3f2"/>
+              <circle cx="288" cy="252" r="3.6" fill="#f2b04e"/>
+            </g>
+            <g>
+              <animateTransform attributeName="transform" type="rotate" from="360 432 205" to="0 432 205" dur="42s" repeatCount="indefinite"/>
+              <ellipse class="fx-orbit gold" cx="432" cy="205" rx="128" ry="88" transform="rotate(26 432 205)"/>
+              <ellipse class="fx-orbit" cx="432" cy="205" rx="102" ry="40" transform="rotate(-42 432 205)"/>
+              <circle cx="545" cy="262" r="4.2" fill="#f2b04e"/>
+              <circle cx="330" cy="140" r="3.4" fill="#5fe3f2"/>
+            </g>
+            <circle class="fx-glow" cx="432" cy="205" r="34" fill="url(#fxGlowGrad)"/>
+            <circle class="fx-dot" cx="332" cy="148" r="3.6" fill="#7fe7f2"/>
+            <circle class="fx-dot" cx="384" cy="94" r="2.8" fill="#f2b04e" style="animation-delay:.7s"/>
+            <circle class="fx-dot" cx="502" cy="118" r="3.4" fill="#7fe7f2" style="animation-delay:1.3s"/>
+            <circle class="fx-dot" cx="552" cy="214" r="2.7" fill="#f2b04e" style="animation-delay:.4s"/>
+            <circle class="fx-dot" cx="508" cy="302" r="3.5" fill="#7fe7f2" style="animation-delay:1.8s"/>
+            <circle class="fx-dot" cx="408" cy="322" r="2.8" fill="#f2b04e" style="animation-delay:1s"/>
+            <circle class="fx-dot" cx="332" cy="262" r="3.1" fill="#7fe7f2" style="animation-delay:2.2s"/>
+            <circle class="fx-dot" cx="458" cy="176" r="2.5" fill="#ffffff" style="animation-delay:.2s"/>
+          </svg>
+        </figure>
+        <div class="visit-points">
+          <article class="visit-point" data-reveal>
+            <h3>O cliente chega decidido</h3>
+            <p>Ele viu, se interessou e pediu para conhecer. Não é um nome numa lista: é alguém que já se imaginou morando ali.</p>
+          </article>
+          <article class="visit-point" data-reveal>
+            <h3>O corretor chega preparado</h3>
+            <p>Preparado para a visita, ele conduz a conversa pelos pontos que importam para aquele cliente — sem perguntas genéricas, sem tempo perdido.</p>
+          </article>
+          <article class="visit-point final" data-reveal>
+            <p>Visita assim não é passeio pelo imóvel. <span class="accent">É uma conversa de venda, desde a porta.</span></p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · VALOR -->
+  <section class="slide" aria-label="O valor da visita qualificada">
+    <div class="slide-bg" aria-hidden="true"><img src="assets/max-poster.jpg" alt="" /><video src="assets/max-capa-hd.mp4" poster="assets/max-poster.jpg" muted loop playsinline preload="metadata" tabindex="-1"></video></div>
+    <div class="slide-inner">
+      <h2 class="slide-title">Não é só interesse real. <span class="accent">É o corretor já capacitado para o atendimento.</span></h2>
+      <div class="value-grid">
+        <article class="value-card" data-reveal>
+          <span class="tag">O cliente</span>
+          <h3>O cliente chega decidido</h3>
+          <p>Não é um cadastro frio: ele pediu a visita depois de conhecer o imóvel.</p>
+        </article>
+        <article class="value-card" data-reveal>
+          <span class="tag">O corretor</span>
+          <h3>Antes da visita, o corretor estuda o cliente</h3>
+          <p>O dossiê do MAX traz necessidades, forma de pensar, comportamento digital e os imóveis escolhidos para o roteiro.</p>
+        </article>
+      </div>
+      <p class="value-final" data-reveal>É assim que a visita vira venda:<br /><span class="accent">cliente decidido, corretor preparado.</span></p>
+    </div>
+  </section>
+
+  <!-- 7 · FECHAMENTO -->
+  <section class="slide closing" aria-label="Fechamento">
+    <video class="hero-video" src="assets/max-capa-hd.mp4" poster="assets/max-poster.jpg"
+           muted playsinline preload="auto" aria-hidden="true"></video>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="slide-inner">
+      <h2 class="hero-title rise">MAX<br /><span class="accent">Visitas que Vendem</span></h2>
+      <p class="hero-sub rise d1">O imóvel certo já está na sua carteira. O cliente já está no digital.</p>
+      <p class="signature rise d2"><strong>MAX</strong> · por Leonardo Viana</p>
+    </div>
+  </section>
+
+</main>
+
+<p class="hint" id="hint">Toque na tela ou pressione → para avançar, item por item</p>
+
+<nav class="controls" aria-label="Controles da apresentação">
+  <button class="ctrl-btn" id="btnPrev" type="button" aria-label="Voltar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    <span class="lbl">Voltar</span>
+  </button>
+
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <span class="counter" id="counter">1 / 7</span>
+
+  <div class="ctrl-right">
+    <button class="ctrl-btn" id="btnFull" type="button" aria-label="Tela cheia">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <span class="lbl">Tela cheia</span>
+    </button>
+    <button class="ctrl-btn next" id="btnNext" type="button" aria-label="Avançar">
+      <span class="lbl" id="nextLabel">Avançar</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</nav>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var reveals = slides.map(function(s){
+    return Array.prototype.slice.call(s.querySelectorAll('[data-reveal]'));
+  });
+  var shown = slides.map(function(){ return 0; });
+  var current = 0;
+  var totalSteps = slides.length + reveals.reduce(function(a,r){ return a + r.length; }, 0);
+
+  var btnPrev = document.getElementById('btnPrev');
+  var btnNext = document.getElementById('btnNext');
+  var nextLabel = document.getElementById('nextLabel');
+  var counter = document.getElementById('counter');
+  var fill = document.getElementById('progressFill');
+  var hint = document.getElementById('hint');
+  var dotsBox = document.getElementById('dots');
+  var dots = slides.map(function(){
+    var d = document.createElement('span');
+    d.className = 'dot';
+    dotsBox.appendChild(d);
+    return d;
+  });
+
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var lastSlide = 0;
+  var lastVideoTime = 0;
+
+  function syncVideos(){
+    if(current !== lastSlide){
+      var prevVideo = slides[lastSlide].querySelector('video');
+      if(prevVideo && prevVideo.currentTime > 0) lastVideoTime = prevVideo.currentTime;
+      var curVideo = slides[current].querySelector('video');
+      if(current === slides.length - 1){
+        slides[current].classList.remove('settled');
+        if(curVideo){ try{ curVideo.currentTime = 0; }catch(err){} }
+        if(reduced) slides[current].classList.add('settled');
+      } else if(curVideo && lastVideoTime > 0){
+        try{ curVideo.currentTime = lastVideoTime % (curVideo.duration || 10); }catch(err){}
+      }
+      lastSlide = current;
+    }
+    slides.forEach(function(s, i){
+      var v = s.querySelector('video');
+      if(!v) return;
+      if(i === current && !reduced){
+        var p = v.play();
+        if(p && p.catch) p.catch(function(){});
+      } else {
+        v.pause();
+      }
+    });
+  }
+
+  function render(){
+    slides.forEach(function(s, i){
+      s.classList.toggle('active', i === current);
+      reveals[i].forEach(function(el, j){
+        el.classList.toggle('shown', j < shown[i]);
+        el.classList.toggle('current', i === current && j === shown[i] - 1);
+      });
+      dots[i].classList.toggle('on', i === current);
+    });
+    counter.textContent = (current + 1) + ' / ' + slides.length;
+
+    var done = current + 1 + shown.reduce(function(a,n){ return a + n; }, 0);
+    fill.style.width = Math.round(done / totalSteps * 100) + '%';
+
+    btnPrev.disabled = (current === 0 && shown[0] === 0);
+    var atEnd = current === slides.length - 1 && shown[current] >= reveals[current].length;
+    btnNext.disabled = atEnd;
+    if(atEnd) nextLabel.textContent = 'Fim';
+    else if(shown[current] < reveals[current].length) nextLabel.textContent = 'Próximo item';
+    else nextLabel.textContent = 'Avançar';
+
+    syncVideos();
+  }
+
+  function next(){
+    hint.classList.add('gone');
+    if(shown[current] < reveals[current].length){
+      shown[current]++;
+      var el = reveals[current][shown[current] - 1];
+      render();
+      if(el && el.scrollIntoView) el.scrollIntoView({block:'nearest', behavior: reduced ? 'auto' : 'smooth'});
+    } else if(current < slides.length - 1){
+      current++;
+      slides[current].scrollTop = 0;
+      render();
+    }
+  }
+
+  function prev(){
+    if(shown[current] > 0){
+      shown[current]--;
+      render();
+    } else if(current > 0){
+      current--;
+      shown[current] = reveals[current].length;
+      render();
+    }
+  }
+
+  btnNext.addEventListener('click', function(e){ e.stopPropagation(); next(); });
+  btnPrev.addEventListener('click', function(e){ e.stopPropagation(); prev(); });
+
+  document.getElementById('deck').addEventListener('click', function(){
+    next();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter'){
+      e.preventDefault(); next();
+    } else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){
+      e.preventDefault(); prev();
+    } else if(e.key === 'Home'){
+      current = 0; shown = slides.map(function(){ return 0; }); render();
+    } else if(e.key === 'End'){
+      current = slides.length - 1;
+      shown = reveals.map(function(r){ return r.length; });
+      render();
+    }
+  });
+
+  /* deslizar para os lados */
+  var touchX = null, touchY = null;
+  document.addEventListener('touchstart', function(e){
+    touchX = e.changedTouches[0].clientX;
+    touchY = e.changedTouches[0].clientY;
+  }, {passive:true});
+  document.addEventListener('touchend', function(e){
+    if(touchX === null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    var dy = e.changedTouches[0].clientY - touchY;
+    if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      if(dx < 0) next(); else prev();
+    }
+    touchX = touchY = null;
+  }, {passive:true});
+
+  document.getElementById('btnFull').addEventListener('click', function(e){
+    e.stopPropagation();
+    try{
+      if(document.fullscreenElement) document.exitFullscreen();
+      else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    }catch(err){}
+  });
+
+  var closingSlide = slides[slides.length - 1];
+  var closingVideo = closingSlide.querySelector('video');
+  if(closingVideo){
+    closingVideo.addEventListener('timeupdate', function(){
+      if(closingVideo.duration && closingVideo.duration - closingVideo.currentTime <= 2.8){
+        closingSlide.classList.add('settled');
+      }
+    });
+    closingVideo.addEventListener('ended', function(){
+      closingSlide.classList.add('settled');
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
