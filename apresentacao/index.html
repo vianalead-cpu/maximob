@@ -129,8 +129,31 @@
   .step p strong{color:var(--fg);font-weight:600}
   /* imagem que ilustra cada etapa do fluxo */
   .step-media{
-    width:100%;aspect-ratio:16/7;margin:auto 0 0;padding-top:14px;
+    width:100%;aspect-ratio:16/8;margin:auto 0 0;padding-top:14px;position:relative;
   }
+  /* card 4 · agendamento: formulário em destaque */
+  .step.schedule{
+    border-color:rgba(242,176,78,.65);
+    box-shadow:0 0 0 1px rgba(242,176,78,.28),0 18px 44px rgba(0,0,0,.5),0 0 34px rgba(34,179,192,.22);
+  }
+  .step.schedule.current{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,176,78,.5),0 20px 50px rgba(0,0,0,.55),0 0 44px rgba(34,179,192,.3)}
+  .step.schedule .step-media img{border-color:rgba(242,176,78,.75);box-shadow:0 12px 32px rgba(0,0,0,.5),0 0 26px rgba(34,179,192,.35)}
+  /* card 6 · visita: elementos abstratos do MAX sobre a fotografia */
+  .step-media .max-orbit{
+    position:absolute;inset:14px 0 0;border-radius:14px;pointer-events:none;
+    background:
+      radial-gradient(circle at 50% 38%,rgba(120,240,255,.5) 0,rgba(34,179,192,.22) 12%,transparent 30%),
+      radial-gradient(circle at 18% 78%,rgba(242,176,78,.35) 0,transparent 16%),
+      radial-gradient(circle at 86% 16%,rgba(34,179,192,.4) 0,transparent 15%);
+    mix-blend-mode:screen;
+  }
+  .step-media .max-orbit::before,.step-media .max-orbit::after{
+    content:"";position:absolute;left:50%;top:38%;border-radius:50%;
+    border:1.5px solid rgba(120,240,255,.75);
+    box-shadow:0 0 12px rgba(34,179,192,.8),inset 0 0 12px rgba(34,179,192,.45);
+  }
+  .step-media .max-orbit::before{width:56%;height:34%;transform:translate(-50%,-50%) rotate(-14deg)}
+  .step-media .max-orbit::after{width:38%;height:64%;transform:translate(-50%,-50%) rotate(24deg);border-color:rgba(242,176,78,.7);box-shadow:0 0 12px rgba(242,176,78,.65),inset 0 0 12px rgba(242,176,78,.35)}
   .step-media img{
     display:block;width:100%;height:100%;object-fit:cover;
     border-radius:14px;border:1px solid rgba(34,179,192,.45);
@@ -438,10 +461,10 @@
       <div class="steps">
         <article class="step" data-reveal>
           <div class="step-num">1</div>
-          <div><h3>Mix de imóveis</h3>
-          <p>Definição do <strong>mix de sete imóveis</strong> e escolha do <strong>imóvel isca</strong> da campanha.</p></div>
+          <div><h3>Mix de 7 imóveis</h3>
+          <p>Definição do <strong>mix de 7 imóveis</strong> e escolha do <strong>imóvel isca</strong> da campanha.</p></div>
           <figure class="step-media">
-            <img src="assets/max-etapa1-mix-imoveis.webp" alt="Montagem com sete imóveis, o principal em destaque no centro com moldura dourada" loading="lazy" />
+            <img src="assets/max-etapa1-mix-7-imoveis.webp" alt="Montagem com 7 imóveis diferentes: seis imagens menores ao redor e o imóvel isca em destaque no meio, com moldura dourada" loading="lazy" />
           </figure>
         </article>
         <article class="step" data-reveal>
@@ -460,12 +483,12 @@
             <img src="assets/max-etapa3-pagina-vendas.webp" alt="Página de vendas do imóvel isca em destaque na tela de um notebook, com foto principal e galeria" loading="lazy" />
           </figure>
         </article>
-        <article class="step" data-reveal>
+        <article class="step schedule" data-reveal>
           <div class="step-num">4</div>
           <div><h3>Agendamento</h3>
           <p>Ele conta o que procura, escolhe o dia e pede a visita.</p></div>
           <figure class="step-media">
-            <img src="assets/max-etapa4-agendamento.webp" alt="Formulário de agendamento dentro da página de vendas, com calendário e horários para escolher" loading="lazy" />
+            <img src="assets/max-etapa4-agendamento-destaque.webp" alt="Formulário de agendamento em grande destaque dentro da página de vendas, com calendário, data escolhida em dourado, horários e botão de confirmação" loading="lazy" />
           </figure>
         </article>
         <article class="step featured" data-reveal>
@@ -488,7 +511,8 @@
           <div><h3>Visita</h3>
           <p>O corretor encontra quem já decidiu conhecer o imóvel.</p></div>
           <figure class="step-media">
-            <img src="assets/max-visita-cena-poster.jpg" alt="Cliente fazendo a visita ao imóvel junto com a corretora, conversando na sala" loading="lazy" />
+            <img src="assets/max-visita-corretor-poster.jpg" alt="Corretor de camisa social apresentando o imóvel a um casal durante a visita, com os elementos gráficos abstratos do MAX interagindo na cena" loading="lazy" />
+            <span class="max-orbit" aria-hidden="true"></span>
           </figure>
         </article>
       </div>
@@ -502,10 +526,10 @@
       <h2 class="slide-title">No dia da visita, <span class="accent">ninguém está improvisando</span>.</h2>
       <div class="visit-layout">
         <figure class="visit-media">
-          <video class="visit-video" src="assets/max-visita-cena.mp4" poster="assets/max-visita-cena-poster.jpg"
-                 muted loop playsinline preload="metadata" tabindex="-1"
-                 aria-label="Cena da visita: corretora recebendo um casal sorridente na sala de um apartamento, conversando com eles"></video>
-          <img class="visit-print" src="assets/max-visita-cena-poster.jpg" alt="Corretora recebendo um casal sorridente em visita a um apartamento" />
+          <video class="visit-video" src="assets/max-visita-corretor.mp4" poster="assets/max-visita-corretor-poster.jpg"
+                 muted playsinline preload="metadata" tabindex="-1"
+                 aria-label="Cena da visita: corretor homem, de camisa social e sem prancheta, apresentando o imóvel a um casal com postura segura e simpática, enquanto os elementos gráficos abstratos do MAX interagem entre eles"></video>
+          <img class="visit-print" src="assets/max-visita-corretor-poster.jpg" alt="Corretor apresentando o imóvel a um casal em visita, com os elementos abstratos do MAX na cena" />
         </figure>
         <div class="visit-points">
           <article class="visit-point" data-reveal>
