@@ -105,7 +105,9 @@ button{background:#0c1c2e;color:#eef4fb;border:1px solid #1d3550;border-radius:9
 <label class="card"><input type="radio" name="faixa" value="Faixa 1 — R$ 500 mil a menos de R$ 1,5 milhão"> <b>Faixa 1</b><p>R$ 500 mil a menos de R$ 1,5 milhão</p></label>
 <label class="card"><input type="radio" name="faixa" value="Faixa 2 — R$ 1,5 milhão a menos de R$ 2,5 milhões"> <b>Faixa 2</b><p>R$ 1,5 milhão a menos de R$ 2,5 milhões</p></label>
 <label class="card"><input type="radio" name="faixa" value="Faixa 3 — R$ 2,5 milhões a R$ 4 milhões"> <b>Faixa 3</b><p>R$ 2,5 milhões a R$ 4 milhões</p></label>
+<label class="card"><input type="radio" name="faixa" value="Faixa 4 — acima de R$ 4 milhões · valores a negociar"> <b>Faixa 4</b><p>Acima de R$ 4 milhões · <b style="color:#d9b45b">a negociar</b></p></label>
 <label class="card hot"><input type="radio" name="opcao" value="Mensalidade + participação de 7% sobre a comissão bruta, com teto por venda"> <b>Com participação de 7%</b><p>Mensalidade menor + participação com teto</p></label>
+<label class="card"><input type="radio" name="faixa" value="Faixa 4 — acima de R$ 4 milhões · valores a negociar"> <b>Faixa 4</b><p>Acima de R$ 4 milhões · <b style="color:#d9b45b">a negociar</b></p></label>
 <label class="card hot"><input type="radio" name="opcao" value="Mensalidade fixa, sem participação"> <b>Fixa</b><p>Sem participação</p></label></div>
 <div id="empresa-box" style="display:none;margin-top:22px"><input id="empresa" placeholder="Nome da empresa" style="background:#07111d;color:#eef4fb;border:1px solid #d9b45b;border-radius:12px;padding:14px 18px;width:min(480px,90%);font-size:17px"></div>
 <div><button class="cta" style="border:0;cursor:pointer" onclick="fechar()">VAMOS FECHAR O PILOTO</button></div><p class="sub">MAX — por Leonardo Viana</p></section>
@@ -122,7 +124,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==
 let x=null;addEventListener('touchstart',e=>x=e.touches[0].clientX);addEventListener('touchend',e=>{if(x===null)return;let d=e.changedTouches[0].clientX-x;if(Math.abs(d)>50)go(d<0?1:-1);x=null});
 const tipo=(new URLSearchParams(location.search).get('tipo')||'CLIENTE').toUpperCase();
 document.querySelectorAll('.tipo-cliente').forEach(e=>e.textContent=tipo);
-function checar(){const f=document.querySelector('input[name=faixa]:checked'),o=document.querySelector('input[name=opcao]:checked');document.getElementById('empresa-box').style.display=(f&&o)?'block':'none'}
+function checar(){const f=document.querySelector('input[name=faixa]:checked'),o=document.querySelector('input[name=opcao]:checked');document.getElementById('empresa-box').style.display=(f&&o)?'block':'none';if(f&&f.value.startsWith('Faixa 4'))alert('Faixa 4: são outros valores — observação a negociar.')} 
 document.querySelectorAll('input[name=faixa],input[name=opcao]').forEach(r=>r.addEventListener('change',checar));
 function fechar(){const f=document.querySelector('input[name=faixa]:checked'),o=document.querySelector('input[name=opcao]:checked'),e=document.getElementById('empresa').value.trim();if(!f||!o||!e){alert('Marque a faixa, a opção e escreva o nome da empresa.');return}
 document.getElementById('sucesso-empresa').textContent=e.toUpperCase();
