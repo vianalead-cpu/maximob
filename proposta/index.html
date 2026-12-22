@@ -134,14 +134,6 @@ function checar(){const f=document.querySelector('input[name=faixa]:checked'),o=
 document.querySelectorAll('input[name=faixa],input[name=opcao]').forEach(r=>r.addEventListener('change',checar));
 function fechar(){const f=document.querySelector('input[name=faixa]:checked'),o=document.querySelector('input[name=opcao]:checked'),e=document.getElementById('empresa').value.trim();if(!f||!o||!e){alert('Marque a faixa, a opção e escreva o nome da empresa.');return}
 document.getElementById('sucesso-empresa').textContent=e.toUpperCase();
-document.getElementById('sucesso-dados').textContent=f.value+' · '+o.value;i=s.length-1;document.addEventListener('click',()=>{const v=document.getElementById('capa-video');if(v&&i===0){v.muted=false;v.play().catch(()=>{})}},{once:false});
-function musicaEletronica(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();const g=ctx.createGain();g.gain.value=.12;g.connect(ctx.destination);
-const notas=[110,110,130.81,164.81,110,110,196,164.81];let passo=0;
-setInterval(()=>{const o=ctx.createOscillator(),og=ctx.createGain();o.type='sawtooth';o.frequency.value=notas[passo%notas.length];
-const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=900;og.gain.setValueAtTime(.9,ctx.currentTime);og.gain.exponentialRampToValueAtTime(.01,ctx.currentTime+.22);
-o.connect(f);f.connect(og);og.connect(g);o.start();o.stop(ctx.currentTime+.25);
-if(passo%2===0){const k=ctx.createOscillator(),kg=ctx.createGain();k.frequency.setValueAtTime(150,ctx.currentTime);k.frequency.exponentialRampToValueAtTime(45,ctx.currentTime+.18);kg.gain.setValueAtTime(1,ctx.currentTime);kg.gain.exponentialRampToValueAtTime(.01,ctx.currentTime+.2);k.connect(kg);kg.connect(g);k.start();k.stop(ctx.currentTime+.22)}
-passo++},240)}catch(e){}}
-show();}
-show();
+document.getElementById('sucesso-dados').textContent=f.value+' · '+o.value;i=s.length-1;show();musicaEletronica()}
+
 </script></body></html>
