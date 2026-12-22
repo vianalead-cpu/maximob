@@ -132,14 +132,7 @@ const tipo=(new URLSearchParams(location.search).get('tipo')||'CLIENTE').toUpper
 document.querySelectorAll('.tipo-cliente').forEach(e=>e.textContent=tipo);
 function checar(){const f=document.querySelector('input[name=faixa]:checked'),o=document.querySelector('input[name=opcao]:checked');document.getElementById('empresa-box').style.display=(f&&o)?'block':'none';if(f&&f.value.startsWith('Faixa 4'))alert('Faixa 4: são outros valores — observação a negociar.')} 
 document.querySelectorAll('input[name=faixa],input[name=opcao]').forEach(r=>r.addEventListener('change',checar));
-function musicaEletronica(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();const g=ctx.createGain();g.gain.value=.16;g.connect(ctx.destination);
-const baixo=[55,55,65.41,55,82.41,55,73.42,98];const mel=[440,523.25,659.25,783.99,659.25,523.25,587.33,880];let passo=0;
-setInterval(()=>{const t0=ctx.currentTime;
-const k=ctx.createOscillator(),kg=ctx.createGain();k.frequency.setValueAtTime(160,t0);k.frequency.exponentialRampToValueAtTime(45,t0+.18);kg.gain.setValueAtTime(1,t0);kg.gain.exponentialRampToValueAtTime(.01,t0+.2);k.connect(kg);kg.connect(g);k.start(t0);k.stop(t0+.22);
-if(passo%2===1){const buf=ctx.createBuffer(1,ctx.sampleRate*.05,ctx.sampleRate),d=buf.getChannelData(0);for(let n=0;n<d.length;n++)d[n]=(Math.random()*2-1)*(1-n/d.length);const src=ctx.createBufferSource();src.buffer=buf;const hf=ctx.createBiquadFilter();hf.type='highpass';hf.frequency.value=7000;const hg=ctx.createGain();hg.gain.value=.35;src.connect(hf);hf.connect(hg);hg.connect(g);src.start(t0)}
-const bb=ctx.createOscillator(),bg=ctx.createGain(),bf=ctx.createBiquadFilter();bb.type='sawtooth';bb.frequency.value=baixo[passo%8];bf.type='lowpass';bf.frequency.value=700;bg.gain.setValueAtTime(.8,t0);bg.gain.exponentialRampToValueAtTime(.01,t0+.2);bb.connect(bf);bf.connect(bg);bg.connect(g);bb.start(t0);bb.stop(t0+.22);
-const m=ctx.createOscillator(),mg=ctx.createGain();m.type='square';m.frequency.value=mel[passo%8];mg.gain.setValueAtTime(.18,t0);mg.gain.exponentialRampToValueAtTime(.01,t0+.2);m.connect(mg);mg.connect(g);m.start(t0);m.stop(t0+.22);
-passo++},214)}catch(e){}}
+function musicaEletronica(){const v=document.getElementById('sucesso-video');if(v){v.muted=false;v.volume=.8;v.play().catch(()=>{})}}
 function fechar(){const f=document.querySelector('input[name=faixa]:checked'),o=document.querySelector('input[name=opcao]:checked'),e=document.getElementById('empresa').value.trim();if(!f||!o||!e){alert('Marque a faixa, a opção e escreva o nome da empresa.');return}
 document.getElementById('sucesso-empresa').textContent=e.toUpperCase();
 document.getElementById('sucesso-dados').textContent=f.value+' · '+o.value;i=s.length-1;show();musicaEletronica()}
