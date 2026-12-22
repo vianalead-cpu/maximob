@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "maximob",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // Só os vídeos passam pelo código; o resto é entregue direto, sem gastar a cota gratuita.
+    "run_worker_first": ["/*.mp4"]
+  }
+}
